@@ -46,10 +46,10 @@
 
 .count {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(var(--fg-rgb), 0.5);
   font-family: var(--font-mono);
   padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--fg-rgb), 0.03);
   border-radius: 20px;
   border: 1px solid var(--explorer-border);
 }
@@ -71,7 +71,7 @@
   margin: 0;
   font-size: 15px;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(var(--fg-rgb), 0.55);
   max-width: 480px;
 }
 
@@ -125,10 +125,10 @@
   align-items: center;
   gap: 10px;
   padding: 12px 24px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--fg-rgb), 0.03);
   border: 1px solid var(--explorer-border);
   border-radius: 8px;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(var(--fg-rgb), 0.8);
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
@@ -136,8 +136,8 @@
 }
 
 .footerLink:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(var(--fg-rgb), 0.06);
+  border-color: rgba(var(--fg-rgb), 0.2);
   color: var(--text-color);
   transform: translateY(-2px);
 }

@@ -2,7 +2,7 @@
   background: var(--bottombar-bg);
   height: 25px;
   border-top: 1px solid var(--bottombar-border);
-  color: rgb(225, 228, 232);
+  color: var(--sidebar-fg);
   padding: 0 0.5rem;
   display: flex;
   align-items: center;
@@ -31,7 +31,7 @@
   align-items: center;
   padding: 0 0.2rem;
   cursor: pointer;
-  font-family: 'Source Sans Pro', sans-serif;
+  font-family: var(--font-ui);
 }
 
 button.section {
@@ -42,11 +42,11 @@ button.section {
 }
 
 .section:hover {
-  background: var(--bottombar-hover-bg);
+  background: var(--statusbar-hover-bg);
 }
 
 .section.active {
-  background: var(--bottombar-hover-bg);
+  background: var(--statusbar-hover-bg);
 }
 
 .section.active .icon {

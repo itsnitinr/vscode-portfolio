@@ -4,8 +4,8 @@
   height: 25vh;
   min-height: 150px;
   background: var(--terminal-bg, var(--main-bg));
-  border-top: 1px solid var(--terminal-border, var(--bottombar-border));
-  font-family: 'JetBrains Mono', monospace;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
 }
 
 .header {
@@ -14,8 +14,8 @@
   align-items: center;
   padding: 0 0.5rem;
   height: 32px;
-  background: var(--terminal-header-bg, var(--tabs-bg));
-  border-bottom: 1px solid var(--terminal-border, var(--bottombar-border));
+  background: var(--terminal-bg);
+  border-bottom: 1px solid var(--border);
   color: var(--text-color);
   font-size: 0.85rem;
   user-select: none;
@@ -52,7 +52,7 @@
 }
 
 .headerBtn:hover {
-  background: var(--bottombar-hover-bg);
+  background: var(--statusbar-hover-bg);
 }
 
 .body {
@@ -62,18 +62,6 @@
   font-size: 0.8rem;
   line-height: 1.5;
   color: var(--text-color);
-}
-
-.body::-webkit-scrollbar {
-  width: 10px;
-}
-
-.body::-webkit-scrollbar-track {
-  background: var(--scrollbar-track-bg);
-}
-
-.body::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb-bg);
 }
 
 .line {
@@ -86,7 +74,7 @@
 }
 
 .line.error {
-  color: #f85149;
+  color: var(--error);
 }
 
 .inputLine {
@@ -112,7 +100,7 @@
 }
 
 .input::placeholder {
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(var(--fg-rgb), 0.3);
 }
 
 @media screen and (max-width: 600px) {

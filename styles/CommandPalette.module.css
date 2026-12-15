@@ -25,13 +25,13 @@
 .container {
   width: 600px;
   max-width: 90vw;
-  background: var(--command-palette-bg, var(--sidebar-bg));
+  background: var(--widget-bg);
   border-radius: 6px;
-  box-shadow: 0 0 0 1px var(--command-palette-border, var(--border-color)),
+  box-shadow: 0 0 0 1px var(--widget-border),
               0 4px 16px rgba(0, 0, 0, 0.5);
   overflow: hidden;
   animation: slideDown 0.15s ease-out;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family: var(--font-ui);
 }
 
 @keyframes slideDown {
@@ -49,12 +49,12 @@
   display: flex;
   align-items: center;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--command-palette-border, var(--border-color));
+  border-bottom: 1px solid var(--widget-border);
   gap: 12px;
 }
 
 .inputIcon {
-  color: var(--text-color-muted, #6e7681);
+  color: var(--text-muted);
   flex-shrink: 0;
 }
 
@@ -64,19 +64,19 @@
   border: none;
   outline: none;
   color: var(--text-color);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family: var(--font-ui);
   font-size: 14px;
   line-height: 1.4;
 }
 
 .input::placeholder {
-  color: var(--text-color-muted, #6e7681);
+  color: var(--text-muted);
 }
 
 .clearButton {
   background: none;
   border: none;
-  color: var(--text-color-muted, #6e7681);
+  color: var(--text-muted);
   cursor: pointer;
   font-size: 18px;
   padding: 0 4px;
@@ -85,7 +85,7 @@
 }
 
 .clearButton:hover {
-  background: var(--hover-bg, rgba(255, 255, 255, 0.1));
+  background: var(--list-hover-bg);
   color: var(--text-color);
 }
 
@@ -99,8 +99,8 @@
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  color: var(--text-color-muted, #6e7681);
-  background: var(--command-palette-bg, var(--sidebar-bg));
+  color: var(--text-muted);
+  background: var(--widget-bg);
   letter-spacing: 0.5px;
 }
 
@@ -115,11 +115,11 @@
 
 .item:hover,
 .item.selected {
-  background: var(--command-palette-active, var(--hover-bg, rgba(255, 255, 255, 0.1)));
+  background: var(--command-palette-active, var(--list-hover-bg));
 }
 
 .itemIcon {
-  color: var(--text-color-muted, #6e7681);
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -145,7 +145,7 @@
 .itemDescription {
   margin-left: 8px;
   font-size: 12px;
-  color: var(--text-color-muted, #6e7681);
+  color: var(--text-muted);
 }
 
 .match {
@@ -159,7 +159,7 @@
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-  color: var(--text-color-muted, #6e7681);
+  color: var(--text-muted);
 }
 
 .key {
@@ -167,19 +167,19 @@
   align-items: center;
   justify-content: center;
   padding: 2px 6px;
-  background: var(--key-bg, rgba(255, 255, 255, 0.1));
-  border: 1px solid var(--key-border, rgba(255, 255, 255, 0.2));
+  background: rgba(var(--fg-rgb), 0.08);
+  border: 1px solid rgba(var(--fg-rgb), 0.16);
   border-radius: 3px;
   font-size: 11px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-  color: var(--text-color-muted, #6e7681);
+  font-family: var(--font-ui);
+  color: var(--text-muted);
   min-width: 20px;
 }
 
 .noResults {
   padding: 32px 16px;
   text-align: center;
-  color: var(--text-color-muted, #6e7681);
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -188,10 +188,10 @@
   align-items: center;
   gap: 16px;
   padding: 8px 16px;
-  background: var(--command-palette-bg, var(--sidebar-bg));
-  border-top: 1px solid var(--command-palette-border, var(--border-color));
+  background: var(--widget-bg);
+  border-top: 1px solid var(--widget-border);
   font-size: 11px;
-  color: var(--text-color-muted, #6e7681);
+  color: var(--text-muted);
 }
 
 .footerItem {

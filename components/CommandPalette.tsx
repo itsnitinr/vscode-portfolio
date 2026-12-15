@@ -23,7 +23,8 @@ import FileIcon, { getTabTitle } from '@/components/FileIcon';
 import type { SidePanel } from '@/components/Sidebar';
 import { EXTENSION_PATH_PREFIX, useEditorActions } from '@/lib/editorTabs';
 import { fuzzyMatch } from '@/lib/fuzzy';
-import { THEMES, THEME_CHANGE_EVENT } from '@/lib/themes';
+import { updateSetting } from '@/lib/settings';
+import { THEMES } from '@/lib/themes';
 import { extensions, projects, routes } from '@/portfolio.config';
 
 import styles from '@/styles/CommandPalette.module.css';
@@ -273,16 +274,12 @@ const CommandPalette = ({
   const themeItems = useMemo<PaletteItem[]>(
     () =>
       THEMES.map(theme => ({
-        id: `theme-${theme.theme}`,
+        id: `theme-${theme.id}`,
         label: theme.name,
         category: 'Color Theme',
         description: theme.publisher,
         icon: <VscColorMode size={16} />,
-        run: () => {
-          document.documentElement.setAttribute('data-theme', theme.theme);
-          localStorage.setItem('theme', theme.theme);
-          window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
-        },
+        run: () => updateSetting('workbench.colorTheme', theme.id),
       })),
     []
   );

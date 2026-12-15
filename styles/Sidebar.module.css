@@ -22,7 +22,7 @@
 }
 
 .iconContainer:hover {
-  background: var(--sidebar-hover-bg);
+  background: var(--list-hover-bg);
 }
 
 /* Draw the indicator without shifting the icon or overflowing the rail. */

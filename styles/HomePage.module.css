@@ -62,7 +62,7 @@
 .greeting {
   margin: 0;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(var(--fg-rgb), 0.4);
   font-family: var(--font-mono);
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -102,7 +102,7 @@
   margin: 0;
   font-size: 15px;
   line-height: 1.8;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(var(--fg-rgb), 0.55);
   max-width: 700px;
 }
 
@@ -130,7 +130,7 @@
 
 .primaryAction {
   background: var(--accent-color);
-  color: white;
+  color: var(--accent-fg);
   box-shadow: 0 4px 20px rgba(var(--accent-color-rgb), 0.3);
 }
 
@@ -140,14 +140,14 @@
 }
 
 .secondaryAction {
-  background: rgba(255, 255, 255, 0.03);
-  color: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(var(--fg-rgb), 0.03);
+  color: rgba(var(--fg-rgb), 0.8);
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
 }
 
 .secondaryAction:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(var(--fg-rgb), 0.07);
+  border-color: rgba(var(--fg-rgb), 0.2);
   transform: translateY(-2px);
 }
 
@@ -158,14 +158,14 @@
   gap: 16px;
   margin-top: 16px;
   padding-top: 32px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(var(--fg-rgb), 0.06);
 }
 
 .link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(var(--fg-rgb), 0.4);
   font-size: 13px;
   text-decoration: none;
   transition: all 0.2s ease;
@@ -174,12 +174,12 @@
 }
 
 .link:hover {
-  color: rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.05);
+  color: rgba(var(--fg-rgb), 0.9);
+  background: rgba(var(--fg-rgb), 0.05);
 }
 
 .linkSeparator {
-  color: rgba(255, 255, 255, 0.15);
+  color: rgba(var(--fg-rgb), 0.15);
   font-size: 12px;
 }
 

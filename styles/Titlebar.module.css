@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-family: 'Source Sans Pro', sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.85rem;
   border-bottom: 1px solid #191d20;
 }
@@ -36,7 +36,7 @@
 }
 
 .menuItem:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(var(--fg-rgb), 0.1);
   border-radius: 4px;
 }
 

@@ -4,8 +4,8 @@
   /* Extension entries need more room than file names */
   min-width: 250px;
   flex-shrink: 0;
-  color: rgb(225, 228, 232);
-  font-family: 'Source Sans Pro', sans-serif;
+  color: var(--sidebar-fg);
+  font-family: var(--font-ui);
   border-right: 1px solid var(--explorer-border);
   overflow-y: auto;
 }
@@ -64,7 +64,7 @@
   min-width: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(var(--fg-rgb), 0.1);
   font-size: 0.7rem;
   font-weight: normal;
   letter-spacing: 0;
@@ -87,7 +87,7 @@
 
 .item:hover,
 .active {
-  background: var(--explorer-hover-bg);
+  background: var(--list-hover-bg);
 }
 
 .itemBody {
@@ -136,7 +136,7 @@
 
 .verified {
   flex-shrink: 0;
-  color: #3794ff;
+  color: var(--verified);
 }
 
 .empty {

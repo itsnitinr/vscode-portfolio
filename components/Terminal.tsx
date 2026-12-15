@@ -3,7 +3,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { VscTerminal, VscClose } from 'react-icons/vsc';
 
-import { THEME_KEYS } from '@/lib/themes';
+import { updateSetting } from '@/lib/settings';
+import { THEME_IDS } from '@/lib/themes';
 import { profile, skills, projects, socials, fileRoutes } from '@/portfolio.config';
 import styles from '@/styles/Terminal.module.css';
 
@@ -59,7 +60,7 @@ const commands: Record<string, () => string[]> = {
   },
   themes: () => [
     'Available themes:',
-    ...THEME_KEYS.map((theme, i) => `  ${theme}${i === 0 ? '  (default)' : ''}`),
+    ...THEME_IDS.map((theme, i) => `  ${theme}${i === 0 ? '  (default)' : ''}`),
     '',
     'Use "theme <name>" to change theme.',
   ],
@@ -86,9 +87,8 @@ const processCommand = (input: string): TerminalLine[] => {
   }
 
   if (cmd === 'theme' && args[0]) {
-    if ((THEME_KEYS as string[]).includes(args[0])) {
-      document.documentElement.setAttribute('data-theme', args[0]);
-      localStorage.setItem('theme', args[0]);
+    if (THEME_IDS.includes(args[0])) {
+      updateSetting('workbench.colorTheme', args[0]);
       lines.push({ type: 'output', content: `Theme changed to ${args[0]}` });
     } else {
       lines.push({ type: 'error', content: `Unknown theme: ${args[0]}. Type "themes" for available options.` });
