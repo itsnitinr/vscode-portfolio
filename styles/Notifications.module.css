@@ -1,0 +1,180 @@
+.toasts,
+.center {
+  position: fixed;
+  right: 12px;
+  bottom: calc(var(--statusbar-height) + 12px);
+  z-index: 900;
+  width: min(450px, calc(100vw - 24px));
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.toasts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  border: 1px solid var(--widget-border);
+  border-radius: 6px;
+  background: var(--widget-bg);
+  box-shadow: var(--widget-shadow);
+  color: var(--text-color);
+  animation: toastIn var(--duration) var(--ease-out);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 8px 10px 12px;
+}
+
+.row > svg {
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.message {
+  flex: 1;
+  line-height: 1.45;
+}
+
+.info {
+  color: var(--info);
+}
+
+.warning {
+  color: var(--warning);
+}
+
+.error {
+  color: var(--error);
+}
+
+.success {
+  color: var(--success);
+}
+
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  background: var(--list-hover-bg);
+  color: var(--text-color);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px 10px 38px;
+}
+
+.source {
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.primary,
+.secondary {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--button-bg);
+  color: var(--button-text);
+}
+
+.primary:hover {
+  filter: brightness(1.12);
+}
+
+.secondary {
+  border-color: var(--border-strong);
+  background: none;
+  color: var(--text-color);
+}
+
+.secondary:hover {
+  background: var(--list-hover-bg);
+}
+
+/* Notification center */
+.center {
+  border: 1px solid var(--widget-border);
+  border-radius: 6px;
+  background: var(--widget-bg);
+  box-shadow: var(--widget-shadow);
+  overflow: hidden;
+  animation: toastIn var(--duration) var(--ease-out);
+}
+
+.centerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 35px;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid var(--widget-border);
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.centerActions {
+  display: flex;
+  gap: 2px;
+}
+
+.centerList {
+  display: flex;
+  flex-direction: column;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.centerList .toast {
+  border: none;
+  border-bottom: 1px solid var(--widget-border);
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 12px;
+  color: var(--text-muted);
+}

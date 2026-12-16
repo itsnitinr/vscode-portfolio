@@ -1,45 +1,86 @@
-.layout {
+.workbench {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .main {
+  position: relative;
   display: flex;
   flex: 1;
+  min-height: 0;
   background: var(--main-bg);
-  overflow-x: hidden;
-  min-height: 0;
 }
 
-.editorContainer {
-  width: 100%;
+.editorArea {
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 0;
   min-width: 0;
+  min-height: 0;
 }
 
-.editorWithTerminal {
+.editorGroup {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
+}
+
+.editorGroup[hidden] {
+  display: none;
 }
 
 .content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 2rem;
   color: var(--text-color);
   font-family: var(--font-mono);
-  flex: 1;
-  overflow-y: auto;
-  scroll-behavior: smooth;
-  overflow-x: hidden;
+  outline: none;
 }
 
-@media screen and (max-width: 600px) {
+.workbench[data-smooth-scrolling] .content {
+  scroll-behavior: smooth;
+}
+
+/* editor.fontSize scales the page content */
+.page {
+  zoom: var(--editor-zoom, 1);
+  min-height: 100%;
+}
+
+/* Zen mode centers the editor */
+.workbench[data-zen] .content {
+  padding: 3rem max(2rem, calc((100% - 1000px) / 2));
+}
+
+.scrim {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .scrim {
+    display: block;
+    position: absolute;
+    inset: 0 0 0 var(--activitybar-width);
+    z-index: 35;
+    background: var(--overlay-bg);
+    animation: fadeIn var(--duration) ease;
+  }
+
   .content {
-    padding: 2rem 1rem;
+    padding: 1.5rem 1rem;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
   }
 }

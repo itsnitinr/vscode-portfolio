@@ -51,6 +51,15 @@ export const getRoute = (path: string): Route | undefined => {
 
 let state: TabsState | null = null;
 const listeners = new Set<() => void>();
+// Recently closed tabs, most recent last, for "Reopen Closed Editor"
+const closedPaths: string[] = [];
+
+const rememberClosed = (paths: string[]) => {
+  closedPaths.push(...paths);
+  closedPaths.splice(0, Math.max(0, closedPaths.length - 20));
+};
+
+export const popClosedTab = () => closedPaths.pop() ?? null;
 
 const save = (tabs: OpenTab[]) => {
   try {
@@ -170,14 +179,25 @@ export const closeTab = (path: string): string | null => {
   if (index === -1) return null;
 
   const remaining = tabs.filter(tab => tab.path !== path);
+  rememberClosed([path]);
   setTabs(remaining);
   return remaining[Math.min(index, remaining.length - 1)]?.path ?? null;
 };
 
-export const closeAllTabs = () => setTabs([]);
+const closeWhere = (shouldClose: (tab: OpenTab, index: number) => boolean) => {
+  const { tabs } = getSnapshot();
+  rememberClosed(tabs.filter(shouldClose).map(tab => tab.path));
+  setTabs(tabs.filter((tab, i) => !shouldClose(tab, i)));
+};
 
-export const closeOtherTabs = (path: string) =>
-  setTabs(getSnapshot().tabs.filter(tab => tab.path === path));
+export const closeAllTabs = () => closeWhere(() => true);
+
+export const closeOtherTabs = (path: string) => closeWhere(tab => tab.path !== path);
+
+export const closeTabsToTheRight = (path: string) => {
+  const index = getSnapshot().tabs.findIndex(tab => tab.path === path);
+  if (index !== -1) closeWhere((_, i) => i > index);
+};
 
 export const moveTab = (fromPath: string, toPath: string) => {
   const { tabs } = getSnapshot();
@@ -213,14 +233,34 @@ export const useEditorActions = () => {
     [pathname, router]
   );
 
+  const reopenClosed = useCallback(() => {
+    let path = popClosedTab();
+    // Skip tabs that have been opened again since they were closed
+    while (path && getSnapshot().tabs.some(tab => tab.path === path)) {
+      path = popClosedTab();
+    }
+    if (path) open(path, { pin: true });
+  }, [open]);
+
   return useMemo(
     () => ({
       open,
       close,
+      reopenClosed,
       closeActive: () => close(pathname),
       closeAll: closeAllTabs,
-      closeOthers: () => closeOtherTabs(pathname),
+      closeOthers: (path = pathname) => {
+        closeOtherTabs(path);
+        if (path !== pathname) router.push(path);
+      },
+      closeToTheRight: (path = pathname) => {
+        const { tabs } = getSnapshot();
+        const index = tabs.findIndex(tab => tab.path === path);
+        const activeIndex = tabs.findIndex(tab => tab.path === pathname);
+        closeTabsToTheRight(path);
+        if (activeIndex > index) router.push(path);
+      },
     }),
-    [open, close, pathname]
+    [open, close, reopenClosed, pathname, router]
   );
 };

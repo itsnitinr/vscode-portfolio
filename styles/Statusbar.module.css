@@ -1,0 +1,63 @@
+.statusbar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  height: var(--statusbar-height);
+  flex-shrink: 0;
+  background: var(--statusbar-bg);
+  border-top: 1px solid var(--bottombar-border);
+  color: var(--statusbar-fg);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  user-select: none;
+}
+
+.side {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: none;
+  background: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+span.item {
+  cursor: default;
+}
+
+.item:hover:not(span),
+.pressed {
+  background: var(--statusbar-hover-bg);
+  color: var(--text-color);
+}
+
+.item:focus-visible {
+  outline-offset: -1px;
+}
+
+.remote {
+  padding: 0 10px;
+  margin-right: 4px;
+  background: var(--statusbar-remote-bg);
+  color: var(--statusbar-remote-fg);
+}
+
+.remote:hover:not(span) {
+  background: var(--statusbar-remote-bg);
+  color: var(--statusbar-remote-fg);
+  filter: brightness(1.15);
+}
+
+@media (max-width: 900px) {
+  .optional {
+    display: none;
+  }
+}

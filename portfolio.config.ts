@@ -4,7 +4,7 @@ import {
   VscCode,
   VscEdit,
   VscGithubAlt,
-  VscFiles,
+  VscHome,
   VscMail,
   VscSettings,
   VscVscode,
@@ -345,7 +345,8 @@ export interface Route {
   label: string;
   // Activity bar and command palette icon
   icon: IconType;
-  // Where the route's icon sits in the activity bar, if at all
+  // Where the route's icon sits in the activity bar, if at all. The Explorer,
+  // Search and Extensions views always sit at the top.
   activityBar?: 'top' | 'bottom';
   // Second key of the "G <key>" navigation chord
   shortcut?: string;
@@ -360,8 +361,7 @@ export const routes: Route[] = [
   {
     path: '/',
     label: 'Home',
-    icon: VscFiles,
-    activityBar: 'top',
+    icon: VscHome,
     shortcut: 'h',
     file: { name: 'home.tsx', icon: '/logos/react_icon.svg' },
   },

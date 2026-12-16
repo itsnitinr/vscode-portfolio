@@ -53,7 +53,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={jetbrainsMono.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        {/* Applies saved settings before first paint. The type flips on the
+            client so React doesn't warn about rendering a script tag. */}
+        <script
+          type={typeof window === 'undefined' ? 'text/javascript' : 'text/plain'}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: bootScript }}
+        />
       </head>
       <body>
         <a href="#main-editor" className="skip-link">

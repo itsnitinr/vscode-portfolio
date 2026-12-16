@@ -1,118 +1,106 @@
 .terminal {
-  display: flex;
-  flex-direction: column;
-  height: 25vh;
-  min-height: 150px;
-  background: var(--terminal-bg, var(--main-bg));
-  border-top: 1px solid var(--border);
-  font-family: var(--font-mono);
-}
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 0.5rem;
-  height: 32px;
-  background: var(--terminal-bg);
-  border-bottom: 1px solid var(--border);
-  color: var(--text-color);
-  font-size: 0.85rem;
-  user-select: none;
-}
-
-.headerLeft {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.terminalIcon {
-  color: var(--accent-color);
-}
-
-.headerRight {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.headerBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 22px;
-  background: transparent;
-  border: none;
-  color: var(--text-color);
-  cursor: pointer;
-  border-radius: 2px;
-  padding: 0;
-}
-
-.headerBtn:hover {
-  background: var(--statusbar-hover-bg);
-}
-
-.body {
-  flex: 1;
+  height: 100%;
   overflow-y: auto;
-  padding: 0.5rem;
-  font-size: 0.8rem;
-  line-height: 1.5;
+  padding: 6px 20px 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--text-color);
+  cursor: text;
 }
 
 .line {
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
-.line.input {
+.accent {
   color: var(--accent-color);
 }
 
-.line.error {
+.muted {
+  color: var(--text-muted);
+}
+
+.error {
   color: var(--error);
+}
+
+.success {
+  color: var(--success);
+}
+
+.keyword {
+  color: var(--syntax-keyword);
+}
+
+.string {
+  color: var(--syntax-string);
+}
+
+.property {
+  color: var(--syntax-property);
+}
+
+.function {
+  color: var(--syntax-function);
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
 }
 
 .inputLine {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  white-space: pre;
 }
 
-.prompt {
-  color: var(--accent-color);
-  flex-shrink: 0;
+/* The native caret is hidden and drawn as a block, line or underline after
+   the text, following terminal.integrated.cursorStyle */
+.inputWrapper {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  flex: 1;
 }
 
 .input {
-  flex: 1;
-  background: transparent;
+  width: 100%;
+  padding: 0;
   border: none;
   outline: none;
+  background: transparent;
   color: var(--text-color);
-  font-family: inherit;
-  font-size: inherit;
-  caret-color: var(--accent-color);
+  font: inherit;
+  caret-color: var(--text-color);
 }
 
-.input::placeholder {
-  color: rgba(var(--fg-rgb), 0.3);
+.inputWrapper[data-cursor='block'] .input {
+  caret-shape: block;
 }
 
-@media screen and (max-width: 600px) {
+.inputWrapper[data-cursor='underline'] .input {
+  caret-shape: underscore;
+}
+
+.inputWrapper[data-cursor='line'] .input {
+  caret-shape: bar;
+}
+
+@media (max-width: 600px) {
   .terminal {
-    height: 30vh;
+    padding: 6px 10px;
+    font-size: 12px;
   }
+}
 
-  .header {
-    font-size: 0.75rem;
-  }
-
-  .body {
-    font-size: 0.7rem;
-  }
+.input:focus-visible {
+  outline: none;
 }

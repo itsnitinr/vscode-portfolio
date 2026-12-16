@@ -1,6 +1,6 @@
 .tab {
   background: var(--tab-bg);
-  color: #ececec;
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   flex-shrink: 0;
