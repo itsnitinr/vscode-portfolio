@@ -1,0 +1,170 @@
+.search {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-size: 13px;
+}
+
+.inputRow {
+  position: relative;
+  margin: 0 12px 0 16px;
+}
+
+.input {
+  width: 100%;
+  height: 26px;
+  padding: 0 56px 0 6px;
+  border: 1px solid var(--input-border);
+  border-radius: 2px;
+  background: var(--input-bg);
+  color: var(--text-color);
+  font: inherit;
+}
+
+.input:focus {
+  outline: 1px solid var(--focus-border);
+  outline-offset: -1px;
+}
+
+.toggles {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: flex;
+  gap: 2px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--list-hover-bg);
+}
+
+.toggle[aria-pressed='true'] {
+  border-color: var(--focus-border);
+  background: rgba(var(--accent-color-rgb), 0.2);
+  color: var(--text-color);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 12px 4px 16px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.clear {
+  display: flex;
+  padding: 2px;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: var(--list-hover-bg);
+}
+
+.hint {
+  margin: 10px 12px 0 16px;
+  color: var(--text-faint);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.results {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 8px;
+  list-style: none;
+}
+
+.results ul {
+  list-style: none;
+}
+
+.file,
+.matchRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 22px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--sidebar-fg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.file {
+  padding: 0 8px 0 4px;
+}
+
+.matchRow {
+  padding: 0 8px 0 42px;
+}
+
+.file:hover,
+.matchRow:hover {
+  background: var(--list-hover-bg);
+}
+
+.file:focus-visible,
+.matchRow:focus-visible {
+  outline: none;
+  border-color: var(--focus-border);
+}
+
+.chevron {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.chevron.open {
+  transform: rotate(90deg);
+}
+
+.fileName {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: rgba(var(--fg-rgb), 0.12);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.preview {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.match {
+  border-radius: 2px;
+  background: rgba(var(--accent-color-rgb), 0.3);
+  color: inherit;
+}

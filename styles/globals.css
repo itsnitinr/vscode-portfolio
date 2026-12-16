@@ -1,8 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400&display=swap');
+:root {
+  /* VS Code renders its workbench in the platform's UI font */
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI',
+    system-ui, 'Ubuntu', 'Droid Sans', sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, 'SF Mono', 'Cascadia Code',
+    Menlo, Consolas, monospace;
+  --editor-font-size: 14px;
 
-html,
-body {
-  height: 100%;
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --duration-fast: 120ms;
+  --duration: 200ms;
+
+  /* Layout, overridden by the boot script with the visitor's saved sizes */
+  --titlebar-height: 35px;
+  --statusbar-height: 22px;
+  --activitybar-width: 48px;
+  --sidebar-width: 260px;
+  --panel-height: 260px;
 }
 
 *,
@@ -13,6 +28,133 @@ body {
   box-sizing: border-box;
 }
 
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--main-bg);
+  color: var(--text-color);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
 a {
+  color: inherit;
   text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  flex-shrink: 0;
+}
+
+::selection {
+  background: rgba(var(--accent-color-rgb), 0.35);
+}
+
+/* One focus ring for the whole workbench, like VS Code's focusBorder */
+:focus-visible {
+  outline: 1px solid var(--focus-border);
+  outline-offset: -1px;
+}
+
+/* Thin, theme-aware scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb-bg) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb-bg);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover-bg);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+kbd {
+  font-family: var(--font-ui);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 6px;
+  left: 50%;
+  z-index: 2000;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--accent-color);
+  color: var(--accent-fg);
+  font-size: 13px;
+  transform: translate(-50%, -200%);
+}
+
+.skip-link:focus {
+  transform: translate(-50%, 0);
+}
+
+/* Reduced motion: honours the OS setting unless the visitor overrides it in
+   Settings (data-reduce-motion is "on" or "off") */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduce-motion='off']) *,
+  html:not([data-reduce-motion='off']) *::before,
+  html:not([data-reduce-motion='off']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-reduce-motion='on'] *,
+html[data-reduce-motion='on'] *::before,
+html[data-reduce-motion='on'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Search matches revealed from the Search view */
+::highlight(search-match) {
+  background-color: rgba(var(--accent-color-rgb), 0.4);
+  color: inherit;
 }

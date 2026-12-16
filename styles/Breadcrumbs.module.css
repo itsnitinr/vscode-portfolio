@@ -1,22 +1,54 @@
 .breadcrumbs {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 0.25rem 1rem;
+  gap: 1px;
+  height: 22px;
+  flex-shrink: 0;
+  padding: 0 12px;
   background: var(--main-bg);
-  color: var(--text-color);
-  font-family: 'Source Sans Pro', sans-serif;
-  font-size: 0.8rem;
-  opacity: 0.75;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
   user-select: none;
+  overflow: hidden;
 }
 
 .crumb {
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
+  height: 18px;
+  padding: 0 3px;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  white-space: nowrap;
+}
+
+button.crumb {
+  cursor: pointer;
+}
+
+button.crumb:hover {
+  background: var(--list-hover-bg);
+  color: var(--text-color);
 }
 
 .separator {
   flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.symbol {
+  min-width: 0;
+}
+
+.symbolIcon {
+  color: var(--syntax-function);
+}
+
+.symbolText {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

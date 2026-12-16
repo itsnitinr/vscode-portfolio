@@ -1,7 +1,7 @@
 .page {
   max-width: 860px;
   margin: 0 auto;
-  font-family: 'Source Sans Pro', sans-serif;
+  font-family: var(--font-ui);
 }
 
 .header {
@@ -37,7 +37,7 @@
 }
 
 .verified {
-  color: #3794ff;
+  color: var(--verified);
 }
 
 .separator {
@@ -80,7 +80,7 @@
   display: flex;
   gap: 1.5rem;
   margin-top: 2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(var(--fg-rgb), 0.1);
   font-size: 0.8rem;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -125,14 +125,14 @@
   gap: 0.5rem;
   padding: 0.35rem 0.75rem 0.35rem 0.35rem;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(var(--fg-rgb), 0.04);
   color: inherit;
   font-size: 0.9rem;
   text-decoration: none;
 }
 
 .relatedItem:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--fg-rgb), 0.08);
 }
 
 @media (max-width: 640px) {

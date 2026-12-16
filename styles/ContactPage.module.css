@@ -38,7 +38,7 @@
 .pageSubtitle {
   font-size: 1rem;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(var(--fg-rgb), 0.7);
   margin-bottom: 3rem;
   max-width: 600px;
   line-height: 1.6;
@@ -64,12 +64,8 @@
     display: block;
   }
 
-  .form input {
-    font-size: 0.85rem;
-  }
-
   .container {
-    padding: 1.5rem 0.75rem;
+    padding: 1rem 0;
   }
 
   .pageTitle {

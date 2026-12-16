@@ -1,0 +1,152 @@
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: var(--panel-height);
+  max-height: calc(100% - 80px);
+  min-height: 120px;
+  flex-shrink: 0;
+  background: var(--terminal-bg);
+  border-top: 1px solid var(--explorer-border);
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.maximized {
+  height: 100%;
+  max-height: none;
+  flex: 1;
+}
+
+.sash {
+  top: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 35px;
+  padding: 0 8px 0 12px;
+  flex-shrink: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  height: 100%;
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tab:hover,
+.tab[aria-selected='true'] {
+  color: var(--text-color);
+}
+
+.tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  height: 1px;
+  background: var(--accent-color);
+}
+
+.badge {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: rgba(var(--fg-rgb), 0.14);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  gap: 2px;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.action:hover {
+  background: var(--list-hover-bg);
+  color: var(--text-color);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+}
+
+.terminalHost {
+  height: 100%;
+}
+
+.terminalHost[hidden] {
+  display: none;
+}
+
+.problems {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 20px;
+  color: var(--text-muted);
+}
+
+.ok {
+  color: var(--success);
+}
+
+.output {
+  height: 100%;
+  overflow-y: auto;
+  padding: 4px 20px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.timestamp {
+  color: var(--text-faint);
+}
+
+.info {
+  color: var(--info);
+}
+
+.warning {
+  color: var(--warning);
+}
+
+.error {
+  color: var(--error);
+}

@@ -1,34 +1,22 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import {
-  VscSymbolColor,
-  VscTerminal,
-  VscGoToFile,
-  VscColorMode,
-  VscClose,
-  VscCloseAll,
-  VscFiles,
-  VscExtensions,
-  VscLayoutSidebarLeft,
-  VscSymbolClass,
-  VscSymbolMethod,
-  VscSymbolField,
-} from 'react-icons/vsc';
-import { MdNavigateNext } from 'react-icons/md';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { VscSymbolClass, VscSymbolField, VscSymbolMethod } from 'react-icons/vsc';
 
 import ExtensionIcon from '@/components/ExtensionIcon';
 import FileIcon, { getTabTitle } from '@/components/FileIcon';
-import type { SidePanel } from '@/components/Sidebar';
-import { EXTENSION_PATH_PREFIX, useEditorActions } from '@/lib/editorTabs';
+import { commandLabel, useCommands } from '@/lib/commands';
+import { EXTENSION_PATH_PREFIX, useEditorActions, useEditorTabs } from '@/lib/editorTabs';
 import { fuzzyMatch } from '@/lib/fuzzy';
-import { THEMES, THEME_CHANGE_EVENT } from '@/lib/themes';
+import { readHeadings, revealHeading } from '@/lib/headings';
+import { keybindingParts } from '@/lib/keybindings';
+import { getSettings, previewTheme, updateSetting } from '@/lib/settings';
+import { THEMES } from '@/lib/themes';
+import { closePalette, openPalette, type PaletteMode } from '@/lib/workbench';
 import { extensions, projects, routes } from '@/portfolio.config';
 
 import styles from '@/styles/CommandPalette.module.css';
-
-export type PaletteMode = 'files' | 'commands' | 'themes';
 
 interface PaletteItem {
   id: string;
@@ -37,9 +25,8 @@ interface PaletteItem {
   category: string;
   // Secondary text after the label, also searched when the label doesn't match
   description?: string;
-  shortcut?: string;
+  keybinding?: string;
   icon: React.ReactNode;
-  // Commands that open a sub-picker keep the palette open
   keepOpen?: boolean;
   // `pin` is set when the item is opened with Ctrl/Cmd+Enter
   run: (options: { pin: boolean }) => void;
@@ -50,13 +37,33 @@ interface Result {
   indices: number[];
 }
 
-const COMMAND_PREFIX = '>';
-const SYMBOL_PREFIX = '@';
+const PREFIXES: Partial<Record<PaletteMode, string>> = {
+  commands: '>',
+  symbols: '@',
+};
 
-const HEADING_ICONS: Record<string, React.ReactNode> = {
-  H1: <VscSymbolClass size={16} />,
-  H2: <VscSymbolMethod size={16} />,
-  H3: <VscSymbolField size={16} />,
+const RECENT_KEY = 'recentCommands';
+
+const HEADING_ICONS = {
+  1: <VscSymbolClass size={16} />,
+  2: <VscSymbolMethod size={16} />,
+  3: <VscSymbolField size={16} />,
+};
+
+const loadRecent = (): string[] => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+    return Array.isArray(saved) ? saved.filter(id => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+};
+
+const rememberCommand = (id: string) => {
+  try {
+    const recent = [id, ...loadRecent().filter(other => other !== id)].slice(0, 5);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
+  } catch {}
 };
 
 // Fuzzy-filters items by label. Descriptions are long enough that fuzzy
@@ -70,9 +77,7 @@ const search = (items: PaletteItem[], query: string): Result[] => {
       const labelMatch = fuzzyMatch(query, item.label);
       if (labelMatch) return [{ item, ...labelMatch }];
 
-      const inDescription = item.description
-        ?.toLowerCase()
-        .includes(query.toLowerCase());
+      const inDescription = item.description?.toLowerCase().includes(query.toLowerCase());
       return inDescription ? [{ item, score: -1, indices: [] }] : [];
     })
     .sort((a, b) => b.score - a.score)
@@ -98,56 +103,60 @@ const Highlight = ({ text, indices }: { text: string; indices: number[] }) => {
   );
 };
 
+const modeFromQuery = (query: string, pickingTheme: boolean): PaletteMode => {
+  if (pickingTheme) return 'themes';
+  if (query.startsWith('>')) return 'commands';
+  if (query.startsWith('@')) return 'symbols';
+  return 'files';
+};
+
 interface CommandPaletteProps {
   initialMode: PaletteMode;
-  onClose: () => void;
-  onToggleTerminal: () => void;
-  isTerminalOpen: boolean;
-  onShowPanel: (panel: SidePanel) => void;
-  onToggleSidebar: () => void;
 }
 
-const CommandPalette = ({
-  initialMode,
-  onClose,
-  onToggleTerminal,
-  isTerminalOpen,
-  onShowPanel,
-  onToggleSidebar,
-}: CommandPaletteProps) => {
+const CommandPalette = ({ initialMode }: CommandPaletteProps) => {
   const editor = useEditorActions();
-  const [query, setQuery] = useState(
-    initialMode === 'commands' ? COMMAND_PREFIX : ''
-  );
-  const [showThemePicker, setShowThemePicker] = useState(
+  const commands = useCommands();
+  const { tabs } = useEditorTabs();
+  const [query, setQuery] = useState(PREFIXES[initialMode] ?? '');
+  const [pickingTheme, setPickingTheme] = useState(initialMode === 'themes');
+  const [selectedIndex, setSelectedIndex] = useState(() =>
+    // The theme picker starts on the current theme
     initialMode === 'themes'
+      ? Math.max(0, THEMES.findIndex(t => t.id === getSettings()['workbench.colorTheme']))
+      : 0
   );
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [currentTheme] = useState(() => getSettings()['workbench.colorTheme']);
+  const [recent] = useState(loadRecent);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  // The theme to restore when the theme picker is dismissed without choosing
+  const savedThemeRef = useRef(getSettings()['workbench.colorTheme']);
+  const returnFocusRef = useRef<Element | null>(null);
 
-  const mode = showThemePicker
-    ? 'themes'
-    : query.startsWith(COMMAND_PREFIX)
-      ? 'commands'
-      : query.startsWith(SYMBOL_PREFIX)
-        ? 'symbols'
-        : 'files';
-  const searchText = (
-    mode === 'commands' || mode === 'symbols' ? query.slice(1) : query
-  ).trim();
+  const mode = modeFromQuery(query, pickingTheme);
+  const searchText = (PREFIXES[mode] ? query.slice(1) : query).trim();
 
   const updateQuery = useCallback((value: string) => {
     setQuery(value);
     setSelectedIndex(0);
   }, []);
 
-  const fileItems = useMemo<PaletteItem[]>(
-    () => [
-      ...routes.map(route => ({
+  const close = useCallback(() => {
+    previewTheme(getSettings()['workbench.colorTheme']);
+    closePalette();
+  }, []);
+
+  const fileItems = useMemo<PaletteItem[]>(() => {
+    const openPaths = new Set(tabs.map(tab => tab.path));
+    const fileRoutes = [...routes].sort(
+      (a, b) => Number(openPaths.has(b.path)) - Number(openPaths.has(a.path))
+    );
+    return [
+      ...fileRoutes.map(route => ({
         id: `file-${route.path}`,
         label: getTabTitle(route),
-        category: 'Files',
+        category: openPaths.has(route.path) ? 'Open Editors' : 'Files',
         description: route.file ? 'portfolio' : 'Preferences',
         icon: <FileIcon route={route} size={16} />,
         run: ({ pin }: { pin: boolean }) => editor.open(route.path, { pin }),
@@ -169,163 +178,103 @@ const CommandPalette = ({
         icon: <Image src={project.logo} alt="" width={16} height={16} />,
         run: () => window.open(project.link, '_blank', 'noopener,noreferrer'),
       })),
-    ],
-    [editor]
-  );
+    ];
+  }, [editor, tabs]);
 
-  const commandItems = useMemo<PaletteItem[]>(
-    () => [
-      ...routes.map(({ path, label, icon: Icon, shortcut }) => ({
-        id: `go-${label.toLowerCase()}`,
-        label: `Go to ${label}`,
-        category: 'Navigation',
-        shortcut: shortcut && `G ${shortcut.toUpperCase()}`,
-        icon: <Icon size={16} />,
-        run: () => editor.open(path),
-      })),
-      {
-        id: 'quick-open',
-        label: 'Go to File...',
-        category: 'Navigation',
-        shortcut: 'Ctrl+P',
-        icon: <VscGoToFile size={16} />,
-        keepOpen: true,
-        run: () => updateQuery(''),
-      },
-      {
-        id: 'go-to-symbol',
-        label: 'Go to Symbol in Editor...',
-        category: 'Navigation',
-        icon: <VscSymbolMethod size={16} />,
-        keepOpen: true,
-        run: () => updateQuery(SYMBOL_PREFIX),
-      },
-      {
-        id: 'show-explorer',
-        label: 'Show Explorer',
-        category: 'View',
-        shortcut: 'Ctrl+Shift+E',
-        icon: <VscFiles size={16} />,
-        run: () => onShowPanel('explorer'),
-      },
-      {
-        id: 'show-extensions',
-        label: 'Show Extensions',
-        category: 'View',
-        shortcut: 'Ctrl+Shift+X',
-        icon: <VscExtensions size={16} />,
-        run: () => onShowPanel('extensions'),
-      },
-      {
-        id: 'toggle-sidebar',
-        label: 'Toggle Side Bar',
-        category: 'View',
-        shortcut: 'Ctrl+B',
-        icon: <VscLayoutSidebarLeft size={16} />,
-        run: onToggleSidebar,
-      },
-      {
-        id: 'close-editor',
-        label: 'Close Editor',
-        category: 'View',
-        shortcut: 'Alt+W',
-        icon: <VscClose size={16} />,
-        run: editor.closeActive,
-      },
-      {
-        id: 'close-other-editors',
-        label: 'Close Other Editors',
-        category: 'View',
-        icon: <VscCloseAll size={16} />,
-        run: editor.closeOthers,
-      },
-      {
-        id: 'close-all-editors',
-        label: 'Close All Editors',
-        category: 'View',
-        icon: <VscCloseAll size={16} />,
-        run: editor.closeAll,
-      },
-      {
-        id: 'toggle-terminal',
-        label: isTerminalOpen ? 'Close Terminal' : 'Open Terminal',
-        category: 'Terminal',
-        shortcut: 'Ctrl+`',
-        icon: <VscTerminal size={16} />,
-        run: onToggleTerminal,
-      },
-      {
-        id: 'change-theme',
-        label: 'Change Color Theme',
-        category: 'Preferences',
-        shortcut: 'K T',
-        icon: <VscSymbolColor size={16} />,
-        keepOpen: true,
-        run: () => {
-          setShowThemePicker(true);
-          updateQuery('');
-        },
-      },
-    ],
-    [editor, onToggleTerminal, isTerminalOpen, onShowPanel, onToggleSidebar, updateQuery]
-  );
+  const commandItems = useMemo<PaletteItem[]>(() => {
+    const items = commands
+      .filter(command => command.id !== 'workbench.action.showCommands')
+      .map(command => {
+        const Icon = command.icon;
+        return {
+          id: command.id,
+          label: commandLabel(command),
+          category: command.category ?? 'General',
+          keybinding: command.keybinding,
+          icon: Icon ? <Icon size={16} /> : null,
+          keepOpen: command.keepPaletteOpen,
+          run: () => {
+            rememberCommand(command.id);
+            command.run();
+          },
+        };
+      });
+
+    // Recently used commands come first, like VS Code
+    const recentItems = recent.flatMap(id => {
+      const item = items.find(other => other.id === id);
+      return item ? [{ ...item, id: `recent-${id}`, category: 'Recently Used' }] : [];
+    });
+    return [...recentItems, ...items];
+  }, [commands, recent]);
 
   const themeItems = useMemo<PaletteItem[]>(
     () =>
       THEMES.map(theme => ({
-        id: `theme-${theme.theme}`,
+        id: `theme-${theme.id}`,
         label: theme.name,
-        category: 'Color Theme',
-        description: theme.publisher,
-        icon: <VscColorMode size={16} />,
+        category: theme.type === 'light' ? 'Light Themes' : 'Dark Themes',
+        description: theme.id === currentTheme ? 'current' : theme.publisher,
+        icon: (
+          <span className={styles.themeSwatch} data-theme={theme.id} aria-hidden>
+            <span />
+          </span>
+        ),
         run: () => {
-          document.documentElement.setAttribute('data-theme', theme.theme);
-          localStorage.setItem('theme', theme.theme);
-          window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+          savedThemeRef.current = theme.id;
+          updateSetting('workbench.colorTheme', theme.id);
         },
       })),
-    []
+    [currentTheme]
   );
 
-  // Headings on the current page, read from the DOM when symbol mode starts.
-  // Previously visited pages stay mounted but hidden, so skip invisible ones.
   const symbolItems = useMemo<PaletteItem[]>(() => {
     if (mode !== 'symbols') return [];
-
-    const headings = document.querySelectorAll<HTMLElement>(
-      '#main-editor h1, #main-editor h2, #main-editor h3'
-    );
-    return [...headings]
-      .filter(heading => heading.textContent?.trim() && heading.checkVisibility())
-      .map((heading, i) => ({
-        id: `symbol-${i}`,
-        label: heading.textContent!.trim(),
-        category: 'Symbols',
-        icon: HEADING_ICONS[heading.tagName],
-        run: () => heading.scrollIntoView({ block: 'start' }),
-      }));
+    return readHeadings().map((heading, i) => ({
+      id: `symbol-${i}`,
+      label: heading.text,
+      category: 'Symbols',
+      icon: HEADING_ICONS[heading.level],
+      run: () => revealHeading(heading.element),
+    }));
   }, [mode]);
 
-  const items = {
-    files: fileItems,
-    commands: commandItems,
-    themes: themeItems,
-    symbols: symbolItems,
-  }[mode];
-  const results = search(items, searchText);
+  const items = { files: fileItems, commands: commandItems, themes: themeItems, symbols: symbolItems }[mode];
+  const results = useMemo(() => {
+    const found = search(items, searchText);
+    // Searching shouldn't list a recently used command twice
+    return searchText ? found.filter(r => !r.item.id.startsWith('recent-')) : found;
+  }, [items, searchText]);
   const showCategories = !searchText && mode !== 'symbols';
+
+  // Preview the highlighted theme as you move through the list
+  useEffect(() => {
+    if (mode !== 'themes') return;
+    const theme = results[selectedIndex]?.item.id.replace('theme-', '');
+    if (theme) previewTheme(theme);
+  }, [mode, results, selectedIndex]);
 
   const runResult = (index: number, pin = false) => {
     const result = results[index];
     if (!result) return;
 
+    if (!result.item.keepOpen) close();
     result.item.run({ pin });
-    if (!result.item.keepOpen) onClose();
-    else inputRef.current?.focus();
+    if (result.item.keepOpen) inputRef.current?.focus();
   };
 
   useEffect(() => {
+    returnFocusRef.current = document.activeElement;
     inputRef.current?.focus();
+    return () => {
+      // Undo any theme preview that wasn't chosen
+      previewTheme(getSettings()['workbench.colorTheme']);
+      // Give focus back to whatever had it, unless something else took it
+      const previous = returnFocusRef.current;
+      if (previous instanceof HTMLElement && document.activeElement === document.body) {
+        previous.focus({ preventScroll: true });
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -337,11 +286,12 @@ const CommandPalette = ({
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
       e.preventDefault();
-      if (showThemePicker) {
-        setShowThemePicker(false);
-        updateQuery(COMMAND_PREFIX);
+      if (pickingTheme && initialMode !== 'themes') {
+        previewTheme(savedThemeRef.current);
+        setPickingTheme(false);
+        updateQuery('>');
       } else {
-        onClose();
+        close();
       }
       return;
     }
@@ -349,19 +299,27 @@ const CommandPalette = ({
     // Ctrl+P and Ctrl+Shift+P switch modes instead of printing
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyP') {
       e.preventDefault();
-      setShowThemePicker(false);
-      updateQuery(e.shiftKey ? COMMAND_PREFIX : '');
+      setPickingTheme(false);
+      previewTheme(savedThemeRef.current);
+      updateQuery(e.shiftKey ? '>' : '');
       return;
     }
 
     if (results.length === 0) return;
 
+    const page = 8;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setSelectedIndex(prev => (prev + 1) % results.length);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setSelectedIndex(prev => (prev - 1 + results.length) % results.length);
+    } else if (e.key === 'PageDown') {
+      e.preventDefault();
+      setSelectedIndex(prev => Math.min(prev + page, results.length - 1));
+    } else if (e.key === 'PageUp') {
+      e.preventDefault();
+      setSelectedIndex(prev => Math.max(prev - page, 0));
     } else if (e.key === 'Enter') {
       e.preventDefault();
       runResult(selectedIndex, e.ctrlKey || e.metaKey);
@@ -369,29 +327,29 @@ const CommandPalette = ({
   };
 
   const placeholder = {
-    files: 'Search files by name (type > for commands, @ for symbols)',
-    commands: 'Type a command',
+    files: 'Search files by name (append > for commands, @ for symbols)',
+    commands: 'Type the name of a command to run',
     symbols: 'Go to a heading on this page',
-    themes: 'Select color theme',
+    themes: 'Select Color Theme (Up/Down Keys to Preview)',
   }[mode];
 
   const emptyMessage = {
-    files: 'No matching files',
+    files: 'No matching results',
     commands: 'No matching commands',
-    symbols: 'No headings on this page',
+    symbols: 'No symbols found in this page',
     themes: 'No matching themes',
   }[mode];
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div className={styles.overlay} onPointerDown={close}>
       <div
         className={styles.container}
-        onClick={e => e.stopPropagation()}
+        onPointerDown={e => e.stopPropagation()}
         role="dialog"
+        aria-modal="true"
         aria-label="Command palette"
       >
         <div className={styles.inputWrapper}>
-          <VscGoToFile size={20} className={styles.inputIcon} />
           <input
             ref={inputRef}
             type="text"
@@ -405,30 +363,11 @@ const CommandPalette = ({
             role="combobox"
             aria-expanded="true"
             aria-controls="command-palette-results"
-            aria-activedescendant={
-              results[selectedIndex] ? `palette-item-${selectedIndex}` : undefined
-            }
+            aria-activedescendant={results[selectedIndex] ? `palette-item-${selectedIndex}` : undefined}
           />
-          {query && (
-            <button
-              className={styles.clearButton}
-              onClick={() => {
-                updateQuery('');
-                inputRef.current?.focus();
-              }}
-              aria-label="Clear"
-            >
-              ×
-            </button>
-          )}
         </div>
 
-        <div
-          className={styles.results}
-          ref={listRef}
-          id="command-palette-results"
-          role="listbox"
-        >
+        <div className={styles.results} ref={listRef} id="command-palette-results" role="listbox">
           {results.length === 0 ? (
             <div className={styles.noResults}>{emptyMessage}</div>
           ) : (
@@ -439,45 +378,32 @@ const CommandPalette = ({
 
               return (
                 <div key={item.id}>
-                  {showCategory && (
-                    <div className={styles.category}>{item.category}</div>
-                  )}
+                  {showCategory && index > 0 && <div className={styles.separator} />}
                   <div
                     id={`palette-item-${index}`}
                     data-index={index}
                     role="option"
                     aria-selected={selectedIndex === index}
-                    className={`${styles.item} ${
-                      selectedIndex === index ? styles.selected : ''
-                    }`}
+                    className={`${styles.item} ${selectedIndex === index ? styles.selected : ''}`}
                     onClick={e => runResult(index, e.ctrlKey || e.metaKey)}
-                    onMouseEnter={() => setSelectedIndex(index)}
+                    onPointerMove={() => selectedIndex !== index && setSelectedIndex(index)}
                   >
                     <div className={styles.itemIcon}>{item.icon}</div>
-                    <div className={styles.itemContent}>
-                      <span className={styles.itemLabel}>
-                        <Highlight text={item.label} indices={indices} />
-                        {item.description && (
-                          <span className={styles.itemDescription}>
-                            {item.description}
-                          </span>
-                        )}
+                    <span className={styles.itemLabel}>
+                      <Highlight text={item.label} indices={indices} />
+                      {item.description && (
+                        <span className={styles.itemDescription}>{item.description}</span>
+                      )}
+                    </span>
+                    {showCategory && <span className={styles.category}>{item.category}</span>}
+                    {item.keybinding && (
+                      <span className={styles.shortcut}>
+                        {keybindingParts(item.keybinding).map((key, i) => (
+                          <kbd key={i} className={styles.key}>
+                            {key}
+                          </kbd>
+                        ))}
                       </span>
-                    </div>
-                    {item.id === 'change-theme' ? (
-                      <div className={styles.shortcut}>
-                        <MdNavigateNext size={16} />
-                      </div>
-                    ) : (
-                      item.shortcut && (
-                        <div className={styles.shortcut}>
-                          {item.shortcut.split(' ').map((key, i) => (
-                            <span key={i} className={styles.key}>
-                              {key}
-                            </span>
-                          ))}
-                        </div>
-                      )
                     )}
                   </div>
                 </div>
@@ -487,20 +413,27 @@ const CommandPalette = ({
         </div>
 
         <div className={styles.footer}>
-          <div className={styles.footerItem}>
-            <span className={styles.key}>↑↓</span> to navigate
-          </div>
-          <div className={styles.footerItem}>
-            <span className={styles.key}>↵</span> to select
-          </div>
+          <span>
+            <kbd className={styles.key}>↑</kbd>
+            <kbd className={styles.key}>↓</kbd> navigate
+          </span>
+          <span>
+            <kbd className={styles.key}>↵</kbd> select
+          </span>
           {mode === 'files' && (
-            <div className={styles.footerItem}>
-              <span className={styles.key}>Ctrl+↵</span> to keep open
-            </div>
+            <span className={styles.footerOptional}>
+              <kbd className={styles.key}>Ctrl</kbd>
+              <kbd className={styles.key}>↵</kbd> keep open
+            </span>
           )}
-          <div className={styles.footerItem}>
-            <span className={styles.key}>esc</span> to close
-          </div>
+          {mode === 'files' && (
+            <button type="button" className={styles.footerLink} onClick={() => openPalette('commands')}>
+              <kbd className={styles.key}>&gt;</kbd> commands
+            </button>
+          )}
+          <span>
+            <kbd className={styles.key}>esc</kbd> close
+          </span>
         </div>
       </div>
     </div>

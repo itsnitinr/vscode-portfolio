@@ -1,81 +1,114 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
-import Titlebar from '@/components/Titlebar';
-import Sidebar, { SidePanel } from '@/components/Sidebar';
-import Explorer from '@/components/Explorer';
-import ExtensionsPanel from '@/components/ExtensionsPanel';
-import Bottombar from '@/components/Bottombar';
-import Tabsbar from '@/components/Tabsbar';
-import Terminal from '@/components/Terminal';
-import CommandPalette, { PaletteMode } from '@/components/CommandPalette';
+import ActivityBar from '@/components/ActivityBar';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import CommandPalette from '@/components/CommandPalette';
 import EmptyEditor from '@/components/EmptyEditor';
-import { routes } from '@/portfolio.config';
-import { openTab, restoreActiveTab, useEditorActions, useEditorTabs } from '@/lib/editorTabs';
+import Minimap from '@/components/Minimap';
+import Notifications from '@/components/Notifications';
+import Panel from '@/components/Panel';
+import SideBar from '@/components/SideBar';
+import Statusbar from '@/components/Statusbar';
+import Tabsbar from '@/components/Tabsbar';
+import Titlebar from '@/components/Titlebar';
+import { useCommands } from '@/lib/commands';
+import { getRoute, openTab, restoreActiveTab, useEditorTabs } from '@/lib/editorTabs';
+import { EDITOR_ID } from '@/lib/headings';
+import { isChord, isTypingTarget, matchesKeybinding } from '@/lib/keybindings';
+import { notify } from '@/lib/notifications';
+import { log } from '@/lib/output';
+import { applySettings, getSettings, useSettings } from '@/lib/settings';
+import { completeStep } from '@/lib/walkthrough';
+import { hideSidebar, toggleZenMode, useWorkbench } from '@/lib/workbench';
 
 import styles from '@/styles/Layout.module.css';
 
-interface LayoutProps {
-  children: React.ReactNode;
-}
+const CHORD_TIMEOUT = 2000;
 
-const Layout = ({ children }: LayoutProps) => {
-  const pathname = usePathname();
-  const { tabs, hydrated } = useEditorTabs();
-  const editor = useEditorActions();
-  const previousPathRef = useRef<string | null>(null);
-  const scrollPositionsRef = useRef(new Map<string, number>());
-  const [isTerminalOpen, setIsTerminalOpen] = useState(false);
-  const [paletteMode, setPaletteMode] = useState<PaletteMode | null>(null);
-  const [activePanel, setActivePanel] = useState<SidePanel | null>('explorer');
-  const lastPanelRef = useRef<SidePanel>('explorer');
-  const [chordKey, setChordKey] = useState<string | null>(null);
-  const chordTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const toggleTerminal = useCallback(() => {
-    setIsTerminalOpen(prev => !prev);
-  }, []);
-
-  // Selecting the visible panel again collapses the side bar, like VS Code
-  const selectPanel = useCallback((panel: SidePanel) => {
-    lastPanelRef.current = panel;
-    setActivePanel(current => (current === panel ? null : panel));
-  }, []);
-
-  const showPanel = useCallback((panel: SidePanel) => {
-    lastPanelRef.current = panel;
-    setActivePanel(panel);
-  }, []);
-
-  const toggleSidebar = useCallback(() => {
-    setActivePanel(current => (current ? null : lastPanelRef.current));
-  }, []);
-
-  const openCommandPalette = useCallback((mode: PaletteMode = 'commands') => {
-    setPaletteMode(mode);
-  }, []);
-
-  const closeCommandPalette = useCallback(() => {
-    setPaletteMode(null);
-  }, []);
-
-  const resetChord = useCallback(() => {
-    if (chordTimeoutRef.current) {
-      clearTimeout(chordTimeoutRef.current);
-      chordTimeoutRef.current = null;
-    }
-    setChordKey(null);
-  }, []);
+// Runs commands from their keybindings, including two-key chords like "G H"
+const useKeybindings = (paletteOpen: boolean) => {
+  const commands = useCommands();
+  const { zenMode } = useWorkbench();
+  const chordRef = useRef<{ key: string; timer: ReturnType<typeof setTimeout> } | null>(null);
 
   useEffect(() => {
-    return () => {
-      if (chordTimeoutRef.current) {
-        clearTimeout(chordTimeoutRef.current);
+    const chordStarts = new Set(
+      commands.flatMap(c => (c.keybinding && isChord(c.keybinding) ? [c.keybinding[0]] : []))
+    );
+
+    const clearChord = () => {
+      if (chordRef.current) clearTimeout(chordRef.current.timer);
+      chordRef.current = null;
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // The palette handles its own keys
+      if (paletteOpen || e.defaultPrevented) return;
+
+      if (e.key === 'Escape' && zenMode) {
+        toggleZenMode();
+        return;
+      }
+
+      // Single presses with modifiers work everywhere, even while typing.
+      // F11 is left to the browser's own full screen.
+      const direct = commands.find(
+        c => c.keybinding && c.keybinding !== 'F11' && matchesKeybinding(e, c.keybinding)
+      );
+      if (direct) {
+        e.preventDefault();
+        clearChord();
+        direct.run();
+        return;
+      }
+
+      // Chords are plain keys only, and never fire while the user is typing
+      if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+      const key = e.key.toUpperCase();
+
+      if (chordRef.current) {
+        const binding = `${chordRef.current.key} ${key}`;
+        const command = commands.find(c => c.keybinding === binding);
+        clearChord();
+        if (command) {
+          e.preventDefault();
+          command.run();
+          return;
+        }
+      }
+
+      if (chordStarts.has(key)) {
+        clearChord();
+        chordRef.current = { key, timer: setTimeout(clearChord, CHORD_TIMEOUT) };
       }
     };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      clearChord();
+    };
+  }, [commands, paletteOpen, zenMode]);
+};
+
+const Layout = ({ children }: { children: React.ReactNode }) => {
+  const pathname = usePathname();
+  const { tabs, hydrated } = useEditorTabs();
+  const workbench = useWorkbench();
+  const settings = useSettings();
+  const previousPathRef = useRef<string | null>(null);
+  const scrollPositionsRef = useRef(new Map<string, number>());
+  const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
+
+  useKeybindings(workbench.palette !== null);
+
+  // Settings were applied by the boot script; this also sets the theme color
+  useEffect(() => {
+    applySettings(getSettings());
+    log(`Portfolio started. Press Ctrl+Shift+P for commands.`);
   }, []);
 
   // Every page you land on gets a tab, however you got there (links inside
@@ -88,153 +121,82 @@ const Layout = ({ children }: LayoutProps) => {
       openTab(pathname, { after: previousPathRef.current });
     }
     previousPathRef.current = pathname;
+    const route = getRoute(pathname);
+    if (route?.label === 'About') completeStep('about');
+    if (route?.label === 'Projects') completeStep('projects');
+    log(`Opened ${route?.file?.name ?? route?.label ?? pathname}`);
   }, [pathname]);
 
   // Each tab remembers its own scroll position
   useEffect(() => {
-    const main = document.getElementById('main-editor');
-    if (main) {
-      main.scrollTop = scrollPositionsRef.current.get(pathname) ?? 0;
-    }
+    const main = document.getElementById(EDITOR_ID);
+    if (main) main.scrollTop = scrollPositionsRef.current.get(pathname) ?? 0;
   }, [pathname]);
 
+  // Zen mode hides everything but the editor; say how to get out
   useEffect(() => {
-    const navigationRoutes = Object.fromEntries(
-      routes
-        .filter(route => route.shortcut)
-        .map(route => [route.shortcut, route.path])
-    );
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (paletteMode) return;
-
-      if ((e.ctrlKey || e.metaKey) && e.key === '`') {
-        e.preventDefault();
-        toggleTerminal();
-        return;
-      }
-
-      // Ctrl+P opens Quick Open (taking over the browser's print shortcut),
-      // Ctrl+Shift+P opens the command list
-      if ((e.ctrlKey || e.metaKey) && e.code === 'KeyP') {
-        e.preventDefault();
-        openCommandPalette(e.shiftKey ? 'commands' : 'files');
-        return;
-      }
-
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyE') {
-        e.preventDefault();
-        showPanel('explorer');
-        return;
-      }
-
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyX') {
-        e.preventDefault();
-        showPanel('extensions');
-        return;
-      }
-
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === 'KeyB') {
-        e.preventDefault();
-        toggleSidebar();
-        return;
-      }
-
-      // Ctrl+W closes the browser tab, so closing an editor uses Alt+W
-      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyW') {
-        e.preventDefault();
-        editor.closeActive();
-        return;
-      }
-
-      // Chords are plain keys only, and never fire while the user is typing
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-
-      const target = e.target;
-      if (
-        target instanceof HTMLElement &&
-        (target.isContentEditable ||
-          target.closest('input, textarea, select'))
-      ) {
-        return;
-      }
-
-      const key = e.key.toLowerCase();
-
-      if (chordKey === 'g' && navigationRoutes[key]) {
-        e.preventDefault();
-        editor.open(navigationRoutes[key]);
-        resetChord();
-        return;
-      }
-
-      if (chordKey === 'k' && key === 't') {
-        e.preventDefault();
-        openCommandPalette('themes');
-        resetChord();
-        return;
-      }
-
-      if (key === 'g' || key === 'k') {
-        resetChord();
-        setChordKey(key);
-        chordTimeoutRef.current = setTimeout(resetChord, 2000);
-        return;
-      }
-
-      if (chordKey && key !== chordKey) {
-        resetChord();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggleTerminal, openCommandPalette, chordKey, editor, paletteMode, resetChord, showPanel, toggleSidebar]);
+    if (workbench.zenMode) {
+      notify('Zen Mode: press Escape or Ctrl+K Z to exit.', { timeout: 3000 });
+    }
+  }, [workbench.zenMode]);
 
   const showEmptyEditor = hydrated && tabs.length === 0;
-  const activePath =
-    !hydrated || tabs.some(tab => tab.path === pathname) ? pathname : null;
+  const activePath = !hydrated || tabs.some(tab => tab.path === pathname) ? pathname : null;
+  const { zenMode } = workbench;
+  const showSidebar = workbench.sidebarVisible && !zenMode;
+  const showPanel = workbench.panelVisible && !zenMode;
+  const editorHidden = showPanel && workbench.panelMaximized;
 
   return (
-    <div className={styles.layout}>
-      <Titlebar onOpenCommandPalette={() => openCommandPalette('commands')} />
+    <div
+      className={styles.workbench}
+      data-zen={zenMode || undefined}
+      data-smooth-scrolling={settings['editor.smoothScrolling'] || undefined}
+    >
+      {!zenMode && <Titlebar />}
       <div className={styles.main}>
-        <Sidebar
-          activePath={activePath}
-          activePanel={activePanel}
-          onPanelSelect={selectPanel}
-        />
-        {/* Keep panel state (tree, search and categories) when hiding or switching. */}
-        <Explorer hidden={activePanel !== 'explorer'} />
-        <ExtensionsPanel hidden={activePanel !== 'extensions'} />
-        <div className={styles.editorContainer}>
-          <Tabsbar />
-          {!showEmptyEditor && <Breadcrumbs />}
-          <div className={styles.editorWithTerminal}>
-            <main
-              id="main-editor"
-              className={styles.content}
-              onScroll={e =>
-                scrollPositionsRef.current.set(pathname, e.currentTarget.scrollTop)
-              }
-            >
-              {showEmptyEditor ? <EmptyEditor /> : children}
-            </main>
-            {isTerminalOpen && <Terminal onToggle={toggleTerminal} />}
+        {!zenMode && <ActivityBar activePath={activePath} />}
+        {showSidebar && (
+          <>
+            <SideBar />
+            {/* Tapping the page closes the overlaid side bar on phones */}
+            <div className={styles.scrim} onClick={hideSidebar} aria-hidden />
+          </>
+        )}
+        <div className={styles.editorArea}>
+          <div className={styles.editorGroup} hidden={editorHidden}>
+            {!zenMode && <Tabsbar />}
+            {!showEmptyEditor && settings['breadcrumbs.enabled'] && !zenMode && <Breadcrumbs />}
+            <div className={styles.editorBody}>
+              <main
+                id={EDITOR_ID}
+                className={styles.content}
+                tabIndex={-1}
+                onScroll={e => scrollPositionsRef.current.set(pathname, e.currentTarget.scrollTop)}
+              >
+                <div className={showEmptyEditor ? `${styles.page} ${styles.pageEmpty}` : styles.page}>
+                  {showEmptyEditor ? <EmptyEditor /> : children}
+                </div>
+              </main>
+              {settings['editor.minimap.enabled'] && !showEmptyEditor && !zenMode && <Minimap />}
+            </div>
           </div>
+          {showPanel && <Panel />}
         </div>
       </div>
-      <Bottombar onTerminalToggle={toggleTerminal} isTerminalOpen={isTerminalOpen} />
-      {paletteMode && (
-        <CommandPalette
-          initialMode={paletteMode}
-          onClose={closeCommandPalette}
-          onToggleTerminal={toggleTerminal}
-          isTerminalOpen={isTerminalOpen}
-          onShowPanel={showPanel}
-          onToggleSidebar={toggleSidebar}
+      {settings['workbench.statusBar.visible'] && !zenMode && (
+        <Statusbar
+          notificationsOpen={notificationCenterOpen}
+          onToggleNotifications={() => setNotificationCenterOpen(open => !open)}
         />
       )}
+      {workbench.palette && (
+        <CommandPalette key={workbench.palette} initialMode={workbench.palette} />
+      )}
+      <Notifications
+        centerOpen={notificationCenterOpen}
+        onCloseCenter={() => setNotificationCenterOpen(false)}
+      />
     </div>
   );
 };

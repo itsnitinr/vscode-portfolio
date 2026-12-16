@@ -1,101 +1,303 @@
-/* Settings Page - Clean Design */
-
 .page {
-  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+/* Search and scope bar, pinned while the list scrolls */
+.toolbar {
+  position: sticky;
+  top: -2rem;
+  z-index: 2;
+  margin: -2rem -2rem 0;
+  padding: 2rem 2rem 0;
   background: var(--main-bg);
 }
 
-.container {
-  max-width: 640px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 48px 32px;
-}
-
-/* Header */
-.header {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 40px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--explorer-border);
-}
-
-.iconWrapper {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(var(--accent-color-rgb), 0.15), rgba(var(--accent-color-rgb), 0.05));
-  border: 1px solid rgba(var(--accent-color-rgb), 0.2);
+.searchWrapper {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 8px;
+  color: var(--text-muted);
+}
+
+.search {
+  width: 100%;
+  height: 30px;
+  padding: 0 120px 0 30px;
+  border: 1px solid var(--input-border);
+  border-radius: 2px;
+  background: var(--input-bg);
+  color: var(--text-color);
+  font: inherit;
+}
+
+.search:focus {
+  outline: 1px solid var(--focus-border);
+  outline-offset: -1px;
+}
+
+.resultCount {
+  position: absolute;
+  right: 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.scopeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.scope {
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--accent-color);
+  color: var(--text-color);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.jsonToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.jsonToggle:hover {
+  background: var(--list-hover-bg);
+  color: var(--text-color);
+}
+
+.body {
+  display: flex;
+  gap: 24px;
+  padding-top: 12px;
+}
+
+.toc {
+  position: sticky;
+  top: 72px;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  width: 160px;
   flex-shrink: 0;
 }
 
-.icon {
-  color: var(--accent-color);
+.tocItem {
+  padding: 4px 10px;
+  color: var(--text-muted);
+  border-left: 1px solid transparent;
 }
 
-.headerContent {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.title {
-  margin: 0;
-  font-size: 28px;
-  font-weight: 700;
+.tocItem:hover {
   color: var(--text-color);
-  letter-spacing: -0.02em;
+  background: var(--list-hover-bg);
 }
 
-.subtitle {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.55);
-  max-width: 480px;
-}
-
-/* Section */
-.section {
-  margin-bottom: 40px;
+.list {
+  flex: 1;
+  min-width: 0;
 }
 
 .sectionTitle {
-  margin: 0 0 24px 0;
-  font-size: 14px;
+  margin: 12px 0 4px;
+  padding: 0 14px;
+  font-size: 20px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  color: var(--text-color);
 }
 
-/* Themes Grid */
+.setting {
+  position: relative;
+  padding: 12px 14px 16px;
+  border-radius: 2px;
+}
+
+.setting:hover {
+  background: var(--list-hover-bg);
+}
+
+/* The blue bar VS Code draws next to changed settings */
+.modified::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 14px;
+  bottom: 16px;
+  width: 2px;
+  background: var(--accent-color);
+}
+
+.settingHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+}
+
+.settingTitle {
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.settingCategory {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.modifiedLabel {
+  color: var(--text-faint);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.reset {
+  display: flex;
+  padding: 3px;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.reset:hover {
+  background: var(--list-hover-bg);
+  color: var(--text-color);
+}
+
+.settingDescription {
+  margin-top: 2px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.control {
+  margin-top: 8px;
+}
+
+.select,
+.number {
+  min-width: 220px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--input-border);
+  border-radius: 2px;
+  background: var(--input-bg);
+  color: var(--text-color);
+  font: inherit;
+}
+
+.select option {
+  background: var(--widget-bg);
+  color: var(--text-color);
+}
+
+.number {
+  min-width: 0;
+  width: 80px;
+}
+
+.optionDescription {
+  margin-top: 6px;
+  color: var(--text-faint);
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  accent-color: var(--accent-color);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
 .themesGrid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
 }
 
-/* Responsive */
-@media (max-width: 640px) {
-  .container {
-    padding: 32px 24px;
+.empty {
+  padding: 24px 14px;
+  color: var(--text-muted);
+}
+
+/* settings.json view */
+.json {
+  margin-top: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card-bg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+
+.punctuation {
+  color: var(--text-color);
+}
+
+.jsonKey {
+  color: var(--syntax-property);
+}
+
+.jsonString {
+  color: var(--syntax-string);
+}
+
+.jsonValue {
+  color: var(--syntax-number);
+}
+
+.comment {
+  color: var(--syntax-comment);
+  font-style: italic;
+}
+
+@media (max-width: 720px) {
+  .toc {
+    display: none;
   }
 
-  .title {
-    font-size: 24px;
+  .toolbar {
+    top: -2rem;
+    margin: -2rem -1rem 0;
+    padding: 2rem 1rem 0;
   }
 
-  .subtitle {
-    font-size: 14px;
-  }
-
-  .themesGrid {
-    grid-template-columns: 1fr;
+  .setting {
+    padding: 12px 10px 16px;
   }
 }

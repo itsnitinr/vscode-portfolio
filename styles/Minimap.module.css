@@ -1,0 +1,47 @@
+.minimap {
+  position: relative;
+  width: 90px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--main-bg);
+  box-shadow: -1px 0 0 var(--border);
+  cursor: default;
+  touch-action: none;
+}
+
+.canvas {
+  display: block;
+  width: 90px;
+  will-change: transform;
+}
+
+/* The visible-area slider only shows while hovering, like VS Code */
+.slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(var(--fg-rgb), 0.08);
+  opacity: 0;
+  transition: opacity var(--duration) ease;
+  will-change: transform;
+}
+
+.minimap:hover .slider,
+.minimap:active .slider {
+  opacity: 1;
+}
+
+.slider:hover {
+  background: rgba(var(--fg-rgb), 0.12);
+}
+
+.minimap:active .slider {
+  background: rgba(var(--fg-rgb), 0.16);
+}
+
+@media (max-width: 1000px) {
+  .minimap {
+    display: none;
+  }
+}

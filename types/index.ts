@@ -2,9 +2,10 @@ export interface Article {
   id: string;
   title: string;
   description: string;
-  cover_image: string;
+  cover_image: string | null;
   url: string;
-  page_views_count: number;
+  // Only returned for the authenticated /articles/me endpoint
+  page_views_count?: number;
   public_reactions_count: number;
   comments_count: number;
 }

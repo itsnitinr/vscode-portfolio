@@ -1,23 +1,33 @@
 .tab {
-  background: var(--tab-bg);
-  color: #ececec;
+  position: relative;
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  border: 1px solid var(--tab-border);
-  border-top-color: transparent;
-  font-family: 'Source Sans Pro', sans-serif;
-  font-size: 0.9rem;
+  height: 35px;
+  background: var(--tab-bg);
+  border-right: 1px solid var(--tab-border);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
   cursor: pointer;
+  user-select: none;
+}
+
+.tab:hover {
+  color: var(--text-color);
 }
 
 .link {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 0.5rem 0.25rem 0.5rem 1.25rem;
+  gap: 6px;
+  height: 100%;
+  padding: 0 4px 0 12px;
   color: inherit;
-  text-decoration: none;
+}
+
+.link:focus-visible {
+  outline-offset: -2px;
 }
 
 .title {
@@ -34,7 +44,7 @@
   justify-content: center;
   width: 20px;
   height: 20px;
-  margin-right: 0.5rem;
+  margin-right: 6px;
   padding: 0;
   border: none;
   border-radius: 4px;
@@ -42,21 +52,46 @@
   color: inherit;
   cursor: pointer;
   /* Hidden until the tab is active or hovered, like VS Code */
-  visibility: hidden;
+  opacity: 0;
 }
 
 .close:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--list-hover-bg);
 }
 
 .tab:hover .close,
 .active .close,
 .close:focus-visible {
-  visibility: visible;
+  opacity: 1;
 }
 
 .active {
-  border-top: 1px solid var(--accent-color);
   background: var(--tab-active-bg);
-  border-bottom-color: transparent;
+  color: var(--text-color);
+}
+
+/* Accent line along the top of the active tab, and the active tab merges
+   into the editor below it */
+.active::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--accent-color);
+}
+
+.active::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--tab-active-bg);
+}
+
+.dragging {
+  opacity: 0.5;
+}
+
+.dropTarget {
+  background: rgba(var(--accent-color-rgb), 0.12);
 }

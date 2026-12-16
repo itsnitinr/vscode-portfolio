@@ -1,0 +1,68 @@
+.sash {
+  position: absolute;
+  z-index: 30;
+  touch-action: none;
+}
+
+/* The visible line appears after a short hover, like VS Code */
+.sash::after {
+  content: '';
+  position: absolute;
+  background: var(--focus-border);
+  opacity: 0;
+  transition: opacity var(--duration) ease;
+}
+
+.sash:hover::after,
+.sash:focus-visible::after,
+:global(html[data-resizing]) .sash:active::after {
+  opacity: 1;
+  transition-delay: 300ms;
+}
+
+.sash:focus-visible {
+  outline: none;
+}
+
+.vertical {
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  margin-left: -3px;
+  cursor: ew-resize;
+}
+
+.vertical::after {
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 2px;
+}
+
+.horizontal {
+  left: 0;
+  right: 0;
+  height: 6px;
+  margin-top: -3px;
+  cursor: ns-resize;
+}
+
+.horizontal::after {
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 2px;
+}
+
+/* Keep the resize cursor and stop text selection anywhere while dragging */
+:global(html[data-resizing]) {
+  user-select: none;
+}
+
+:global(html[data-resizing='vertical']) * {
+  cursor: ew-resize !important;
+}
+
+:global(html[data-resizing='horizontal']) * {
+  cursor: ns-resize !important;
+}

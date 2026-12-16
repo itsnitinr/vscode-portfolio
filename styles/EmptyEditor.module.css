@@ -5,7 +5,7 @@
   justify-content: center;
   gap: 2.5rem;
   height: 100%;
-  font-family: 'Source Sans Pro', sans-serif;
+  font-family: var(--font-ui);
   user-select: none;
 }
 
@@ -41,7 +41,7 @@
 
 .key {
   padding: 1px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(var(--fg-rgb), 0.2);
   border-bottom-width: 2px;
   border-radius: 3px;
   font-family: inherit;

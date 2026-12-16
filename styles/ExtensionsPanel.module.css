@@ -1,21 +1,8 @@
 .panel {
-  background: var(--explorer-bg);
-  width: 18vw;
-  /* Extension entries need more room than file names */
-  min-width: 250px;
-  flex-shrink: 0;
-  color: rgb(225, 228, 232);
-  font-family: 'Source Sans Pro', sans-serif;
-  border-right: 1px solid var(--explorer-border);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   overflow-y: auto;
-}
-
-.title {
-  padding: 0.5rem 0.75rem;
-  font-weight: 300;
-  text-transform: uppercase;
-  font-size: 0.9rem;
-  letter-spacing: 1px;
 }
 
 .search {
@@ -38,39 +25,6 @@
   border-color: var(--accent-color);
 }
 
-.categoryHeader {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  width: 100%;
-  padding: 0.2rem 0.5rem;
-  border: none;
-  background: none;
-  color: inherit;
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: bold;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.chevron {
-  transition: transform 0.2s;
-}
-
-.count {
-  margin-left: auto;
-  min-width: 18px;
-  padding: 0 5px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 0.7rem;
-  font-weight: normal;
-  letter-spacing: 0;
-  text-align: center;
-}
-
 .list {
   margin: 0;
   padding: 0.25rem 0 0.5rem;
@@ -87,7 +41,7 @@
 
 .item:hover,
 .active {
-  background: var(--explorer-hover-bg);
+  background: var(--list-hover-bg);
 }
 
 .itemBody {
@@ -136,7 +90,7 @@
 
 .verified {
   flex-shrink: 0;
-  color: #3794ff;
+  color: var(--verified);
 }
 
 .empty {
@@ -145,20 +99,3 @@
   opacity: 0.6;
 }
 
-@media screen and (min-width: 2000px) {
-  .panel {
-    width: 10vw;
-  }
-}
-
-@media screen and (max-width: 900px) {
-  .panel {
-    width: 20vw;
-  }
-}
-
-@media screen and (max-width: 600px) {
-  .panel {
-    display: none;
-  }
-}
