@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useEditorActions } from '@/lib/editorTabs';
 import { getSettings, updateSetting, useSetting } from '@/lib/settings';
 import { THEMES, getTheme } from '@/lib/themes';
+import { completeStep } from '@/lib/walkthrough';
 import { hidePanel } from '@/lib/workbench';
 import {
   experience,
@@ -186,6 +187,7 @@ const Terminal = () => {
       let output: Line[] = [];
 
       if (trimmed) {
+        completeStep('terminal');
         setHistory(current => {
           const next = [...current.filter(item => item !== trimmed), trimmed].slice(-50);
           try {

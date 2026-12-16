@@ -21,6 +21,7 @@ import { isChord, isTypingTarget, matchesKeybinding } from '@/lib/keybindings';
 import { notify } from '@/lib/notifications';
 import { log } from '@/lib/output';
 import { applySettings, getSettings, useSettings } from '@/lib/settings';
+import { completeStep } from '@/lib/walkthrough';
 import { hideSidebar, toggleZenMode, useWorkbench } from '@/lib/workbench';
 
 import styles from '@/styles/Layout.module.css';
@@ -121,6 +122,8 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
     }
     previousPathRef.current = pathname;
     const route = getRoute(pathname);
+    if (route?.label === 'About') completeStep('about');
+    if (route?.label === 'Projects') completeStep('projects');
     log(`Opened ${route?.file?.name ?? route?.label ?? pathname}`);
   }, [pathname]);
 

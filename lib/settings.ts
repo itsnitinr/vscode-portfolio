@@ -15,6 +15,8 @@ import {
 // styles can react to them without any component re-rendering. The boot
 // script in app/layout.tsx applies the saved values before first paint.
 
+import { completeStep } from '@/lib/walkthrough';
+
 export * from '@/lib/settingsSchema';
 
 const load = (): Settings => {
@@ -88,6 +90,7 @@ export const getSettings = getSnapshot;
 
 export const updateSetting = <K extends SettingKey>(key: K, value: Settings[K]) => {
   if (!isValid(key, value)) return;
+  if (key === 'workbench.colorTheme' && value !== getSnapshot()[key]) completeStep('theme');
   state = { ...getSnapshot(), [key]: value };
   save(state);
   applySettings(state);

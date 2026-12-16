@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { LAYOUT_STORAGE_KEY } from '@/lib/settingsSchema';
+import { completeStep } from '@/lib/walkthrough';
 
 // Workbench layout: which side bar view and panel are showing, and how big
 // they are. Shared by the activity bar, title bar, menus, command palette and
@@ -119,6 +120,7 @@ export const getWorkbench = getSnapshot;
 // Activity bar behaviour: selecting the visible view collapses the side bar
 export const toggleSideView = (view: SideView) => {
   const { sideView, sidebarVisible } = getSnapshot();
+  if (view === 'search') completeStep('search');
   update({
     sideView: view,
     sidebarVisible: !(sidebarVisible && sideView === view),
@@ -126,13 +128,15 @@ export const toggleSideView = (view: SideView) => {
   });
 };
 
-export const showSideView = (view: SideView, { focus = false } = {}) =>
+export const showSideView = (view: SideView, { focus = false } = {}) => {
+  if (view === 'search') completeStep('search');
   update({
     sideView: view,
     sidebarVisible: true,
     zenMode: false,
     focusRequest: focus ? getSnapshot().focusRequest + 1 : getSnapshot().focusRequest,
   });
+};
 
 export const toggleSidebar = () =>
   update({ sidebarVisible: !getSnapshot().sidebarVisible, zenMode: false });
@@ -182,6 +186,9 @@ export const resetLayout = () =>
     zenMode: false,
   });
 
-export const openPalette = (mode: PaletteMode = 'commands') => update({ palette: mode });
+export const openPalette = (mode: PaletteMode = 'commands') => {
+  if (mode === 'commands') completeStep('palette');
+  update({ palette: mode });
+};
 
 export const closePalette = () => update({ palette: null });

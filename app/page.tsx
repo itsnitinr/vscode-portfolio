@@ -1,68 +1,92 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { VscArrowRight, VscGithub, VscMail, VscCode } from 'react-icons/vsc';
+import { VscLinkExternal } from 'react-icons/vsc';
 
-import { profile, getSocial } from '@/portfolio.config';
+import Walkthrough from '@/components/Walkthrough';
+import WelcomeStart from '@/components/WelcomeStart';
+import { profile, projects, socials } from '@/portfolio.config';
 
 import styles from '@/styles/HomePage.module.css';
 
+const LINKS = ['github', 'linkedin', 'twitter', 'devto'];
+
+// Styled after VS Code's Welcome page: Start actions and recent work on the
+// left, a walkthrough on the right
 export default function HomePage() {
-  const github = getSocial('github');
+  const links = socials.filter(social => LINKS.includes(social.id));
 
   return (
-    <div className={styles.page}>
-      <div className={styles.container}>
-        <div className={styles.content}>
-          <div className={styles.header}>
-            <div className={styles.icon}>
-              <VscCode size={32} />
-            </div>
-          </div>
+    <div className={styles.welcome}>
+      <header className={styles.hero}>
+        <p className={styles.eyebrow}>
+          <span className={styles.status} aria-hidden />
+          {profile.currentPosition}
+        </p>
+        <h1 className={styles.name}>{profile.name}</h1>
+        <p className={styles.tagline}>
+          {profile.role}
+          <span className={styles.taglineMuted}> · {profile.location}</span>
+        </p>
+        <p className={styles.intro}>{profile.intro}</p>
+      </header>
 
-          <div className={styles.intro}>
-            <p className={styles.greeting}>Hello, I&apos;m</p>
-            
-            <h1 className={styles.name}>{profile.name}</h1>
-            
-            <p className={styles.role}>{profile.role}</p>
-            
-            <div className={styles.divider} />
-            
-            <p className={styles.description}>{profile.intro}</p>
-          </div>
+      <div className={styles.columns}>
+        <div className={styles.column}>
+          <section className={styles.section}>
+            <h2 className={styles.heading}>Start</h2>
+            <WelcomeStart />
+          </section>
 
-          <div className={styles.actions}>
-            <Link href="/projects" className={styles.primaryAction}>
-              <span>View Projects</span>
-              <VscArrowRight size={18} />
+          <section className={styles.section}>
+            <h2 className={styles.heading}>Recent</h2>
+            <ul className={styles.list}>
+              {projects.map(project => (
+                <li key={project.slug}>
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.recentItem}
+                  >
+                    <Image src={project.logo} alt="" width={16} height={16} />
+                    <span className={styles.recentName}>{project.title}</span>
+                    <span className={styles.recentPath}>
+                      {project.link.replace('https://', '')}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <Link href="/projects" className={styles.more}>
+              More...
             </Link>
-            
-            <Link href="/about" className={styles.secondaryAction}>
-              <span>Learn More</span>
-            </Link>
-          </div>
+          </section>
+        </div>
 
-          <div className={styles.links}>
-            {github && (
-              <>
-                <a
-                  href={github.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.link}
-                >
-                  <VscGithub size={16} />
-                  <span>GitHub</span>
-                </a>
+        <div className={styles.column}>
+          <section className={styles.section}>
+            <h2 className={styles.heading}>Walkthroughs</h2>
+            <Walkthrough />
+          </section>
 
-                <span className={styles.linkSeparator}>/</span>
-              </>
-            )}
-
-            <Link href="/contact" className={styles.link}>
-              <VscMail size={16} />
-              <span>Contact</span>
-            </Link>
-          </div>
+          <section className={styles.section}>
+            <h2 className={styles.heading}>Elsewhere</h2>
+            <ul className={styles.links}>
+              {links.map(link => (
+                <li key={link.id}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.link}
+                  >
+                    <span>{link.id === 'devto' ? 'DEV' : link.id}</span>
+                    <VscLinkExternal size={12} aria-hidden />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
     </div>
