@@ -14,9 +14,27 @@ const LINKS = ['github', 'linkedin', 'twitter', 'devto'];
 // left, a walkthrough on the right
 export default function HomePage() {
   const links = socials.filter(social => LINKS.includes(social.id));
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: profile.name,
+    jobTitle: profile.role,
+    url: profile.siteUrl,
+    address: profile.location,
+    sameAs: socials
+      .filter(social => social.href.startsWith('https://'))
+      .map(social => social.href),
+  };
 
   return (
     <div className={styles.welcome}>
+      <script
+        type="application/ld+json"
+        // Escape < so profile text can't close the script tag
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
       <header className={styles.hero}>
         <p className={styles.eyebrow}>
           <span className={styles.status} aria-hidden />

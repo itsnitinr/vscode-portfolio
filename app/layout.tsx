@@ -30,7 +30,6 @@ export const metadata: Metadata = {
     description: profile.ogDescription,
     url: profile.siteUrl,
     siteName: `${profile.name}'s Portfolio`,
-    images: [profile.ogImage],
   },
   twitter: {
     card: 'summary_large_image',

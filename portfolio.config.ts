@@ -34,7 +34,6 @@ export const profile = {
   currentPosition: 'Software Engineer at Tessact',
   location: 'Mumbai, India',
   siteUrl: 'https://vscode-portfolio.vercel.app',
-  ogImage: 'https://imgur.com/4zi5KkQ.png',
   repository: 'https://github.com/itsnitinr/vscode-portfolio',
   metaDescription:
     "Nitin Ranganath is an avid full stack web developer building websites and applications you'd love to use",
