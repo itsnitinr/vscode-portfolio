@@ -6,7 +6,7 @@ import type { IconType } from 'react-icons';
 import { VscExtensions, VscFiles, VscSearch } from 'react-icons/vsc';
 
 import { EXTENSION_PATH_PREFIX, openTab } from '@/lib/editorTabs';
-import { formatKeybinding } from '@/lib/keybindings';
+import { useFormatKeybinding } from '@/lib/keybindings';
 import { hideSidebar, toggleSideView, useWorkbench, type SideView } from '@/lib/workbench';
 import { extensions, routes, type Route } from '@/portfolio.config';
 
@@ -36,6 +36,7 @@ interface ActivityBarProps {
 const ActivityBar = ({ activePath }: ActivityBarProps) => {
   const pathname = usePathname();
   const { sideView, sidebarVisible } = useWorkbench();
+  const formatKeybinding = useFormatKeybinding();
 
   const renderView = ({ id, icon: Icon, label, keybinding }: (typeof views)[number]) => {
     const isActive = sidebarVisible && sideView === id;

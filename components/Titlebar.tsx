@@ -17,7 +17,7 @@ import {
 
 import Menu, { type MenuEntry } from '@/components/Menu';
 import { useCommands, type Command } from '@/lib/commands';
-import { formatKeybinding } from '@/lib/keybindings';
+import { useFormatKeybinding } from '@/lib/keybindings';
 import { notify } from '@/lib/notifications';
 import { openPalette, togglePanel, toggleSidebar, useWorkbench } from '@/lib/workbench';
 import { profile, routes } from '@/portfolio.config';
@@ -188,6 +188,7 @@ const MenuBar = () => {
 
 const Titlebar = () => {
   const { sidebarVisible, panelVisible } = useWorkbench();
+  const formatKeybinding = useFormatKeybinding();
 
   return (
     <header className={styles.titlebar}>

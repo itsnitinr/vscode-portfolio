@@ -7,6 +7,7 @@ import ActivityBar from '@/components/ActivityBar';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import CommandPalette from '@/components/CommandPalette';
 import EmptyEditor from '@/components/EmptyEditor';
+import Minimap from '@/components/Minimap';
 import Notifications from '@/components/Notifications';
 import Panel from '@/components/Panel';
 import SideBar from '@/components/SideBar';
@@ -163,14 +164,17 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
           <div className={styles.editorGroup} hidden={editorHidden}>
             {!zenMode && <Tabsbar />}
             {!showEmptyEditor && settings['breadcrumbs.enabled'] && !zenMode && <Breadcrumbs />}
-            <main
-              id={EDITOR_ID}
-              className={styles.content}
-              tabIndex={-1}
-              onScroll={e => scrollPositionsRef.current.set(pathname, e.currentTarget.scrollTop)}
-            >
-              <div className={styles.page}>{showEmptyEditor ? <EmptyEditor /> : children}</div>
-            </main>
+            <div className={styles.editorBody}>
+              <main
+                id={EDITOR_ID}
+                className={styles.content}
+                tabIndex={-1}
+                onScroll={e => scrollPositionsRef.current.set(pathname, e.currentTarget.scrollTop)}
+              >
+                <div className={styles.page}>{showEmptyEditor ? <EmptyEditor /> : children}</div>
+              </main>
+              {settings['editor.minimap.enabled'] && !showEmptyEditor && !zenMode && <Minimap />}
+            </div>
           </div>
           {showPanel && <Panel />}
         </div>

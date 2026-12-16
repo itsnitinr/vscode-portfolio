@@ -33,6 +33,12 @@
   display: none;
 }
 
+.editorBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
 .content {
   position: relative;
   flex: 1;
