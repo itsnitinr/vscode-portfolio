@@ -61,6 +61,12 @@
   min-height: 100%;
 }
 
+/* A grid's single row stretches to the min-height, so the watermark can
+   center in the whole editor */
+.pageEmpty {
+  display: grid;
+}
+
 /* Zen mode centers the editor */
 .workbench[data-zen] .content {
   padding: 3rem max(2rem, calc((100% - 1000px) / 2));

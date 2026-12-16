@@ -174,7 +174,9 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 tabIndex={-1}
                 onScroll={e => scrollPositionsRef.current.set(pathname, e.currentTarget.scrollTop)}
               >
-                <div className={styles.page}>{showEmptyEditor ? <EmptyEditor /> : children}</div>
+                <div className={showEmptyEditor ? `${styles.page} ${styles.pageEmpty}` : styles.page}>
+                  {showEmptyEditor ? <EmptyEditor /> : children}
+                </div>
               </main>
               {settings['editor.minimap.enabled'] && !showEmptyEditor && !zenMode && <Minimap />}
             </div>
