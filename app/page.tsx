@@ -20,7 +20,6 @@ export default function HomePage() {
     name: profile.name,
     jobTitle: profile.role,
     url: profile.siteUrl,
-    address: profile.location,
     sameAs: socials
       .filter(social => social.href.startsWith('https://'))
       .map(social => social.href),
@@ -36,15 +35,8 @@ export default function HomePage() {
         }}
       />
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>
-          <span className={styles.status} aria-hidden />
-          {profile.currentPosition}
-        </p>
         <h1 className={styles.name}>{profile.name}</h1>
-        <p className={styles.tagline}>
-          {profile.role}
-          <span className={styles.taglineMuted}> · {profile.location}</span>
-        </p>
+        <p className={styles.tagline}>{profile.role}</p>
         <p className={styles.intro}>{profile.intro}</p>
       </header>
 
