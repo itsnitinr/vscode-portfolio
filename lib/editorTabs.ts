@@ -130,14 +130,22 @@ const setTabs = (tabs: OpenTab[]) => {
 export const useEditorTabs = () =>
   useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
+// Pages with a file in the explorer always open as regular tabs, so a single
+// click keeps them open. Other pages (extension details) open as previews.
+const isFilePath = (path: string) => fileRoutes.some(route => route.path === path);
+
 interface OpenTabOptions {
-  // Open as a regular tab instead of a preview, or pin it if already open
+  // Open as a regular tab instead of a preview, or pin it if already open.
+  // Defaults to true for explorer files.
   pin?: boolean;
   // New tabs are inserted to the right of this one, usually the active tab
   after?: string | null;
 }
 
-export const openTab = (path: string, { pin = false, after }: OpenTabOptions = {}) => {
+export const openTab = (
+  path: string,
+  { pin = isFilePath(path), after }: OpenTabOptions = {}
+) => {
   if (!getRoute(path)) return;
 
   const { tabs } = getSnapshot();

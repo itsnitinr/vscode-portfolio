@@ -91,5 +91,22 @@ test('closing all editors survives reload until explicit navigation', async () =
   assert.deepEqual(savedState().tabs, []);
 
   reloaded.openTab('/contact');
-  assert.deepEqual(savedState().tabs, [{ path: '/contact', preview: true }]);
+  assert.deepEqual(savedState().tabs, [{ path: '/contact', preview: false }]);
+});
+
+test('explorer files stay open while extension pages share one preview', async () => {
+  setStorage();
+  const editor = await freshSession();
+  editor.closeAllTabs();
+
+  editor.openTab('/contact');
+  editor.openTab('/projects');
+  editor.openTab('/extensions/typescript');
+  editor.openTab('/extensions/javascript');
+
+  assert.deepEqual(savedState().tabs, [
+    { path: '/contact', preview: false },
+    { path: '/projects', preview: false },
+    { path: '/extensions/javascript', preview: true },
+  ]);
 });

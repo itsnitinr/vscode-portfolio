@@ -16,7 +16,6 @@ import Pane, { PaneAction } from '@/components/Pane';
 import {
   getRoute,
   openTab,
-  pinTab,
   useEditorActions,
   useEditorTabs,
 } from '@/lib/editorTabs';
@@ -106,12 +105,10 @@ const Files = ({ activePath }: { activePath: string | null }) => {
               className={`${styles.row} ${styles.file} ${
                 route.path === activePath ? styles.active : ''
               }`}
-              // Single click previews the file, double click keeps it open
               onClick={() => {
                 openTab(route.path, { after: pathname });
                 closeOnSmallScreens();
               }}
-              onDoubleClick={() => pinTab(route.path)}
             >
               <FileIcon route={route} size={16} />
               <span className={styles.name}>{route.file.name}</span>
