@@ -81,9 +81,18 @@
   text-decoration: underline;
 }
 
+/* Overlays the end of the line so it never squeezes the value */
 .actions {
-  margin-left: auto;
-  padding-left: 1rem;
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  padding-left: 1.5rem;
+  /* Same layers as the hovered line, faded in from the left */
+  background:
+    linear-gradient(var(--list-hover-bg), var(--list-hover-bg)),
+    var(--article-bg);
+  mask-image: linear-gradient(to right, transparent, #000 1.5rem);
   display: flex;
   gap: 0.25rem;
   opacity: 0;
@@ -153,9 +162,10 @@
   background: var(--list-hover-bg);
 }
 
+/* Touch screens tap the link itself; the email has its own copy button */
 @media (hover: none) {
   .actions {
-    opacity: 1;
+    display: none;
   }
 }
 
@@ -165,8 +175,22 @@
     line-height: 1.75rem;
   }
 
+  /* Flow as text so long handles wrap like a soft-wrapped editor line */
   .line {
+    display: block;
     padding-left: 2.75rem;
+    white-space: pre-wrap;
+    line-height: 1.5rem;
+    padding-block: 0.25rem;
+  }
+
+  .indent {
+    border-left: none;
+  }
+
+  /* Wrap long handles rather than cutting them off */
+  .value {
+    overflow-wrap: anywhere;
   }
 
   .line::before {

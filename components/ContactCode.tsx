@@ -19,8 +19,8 @@ const ContactCode = () => {
           </span>
         </p>
         <p className={styles.line} aria-hidden="true">
-          <span className={styles.selector}>.socials</span>{' '}
-          <span className={styles.punct}>&#123;</span>
+          <span className={styles.selector}>.socials</span>
+          <span className={styles.punct}> &#123;</span>
         </p>
         {socials.map((item) => (
           <div className={styles.line} key={item.id} role="listitem">

@@ -64,12 +64,8 @@
     display: block;
   }
 
-  .form input {
-    font-size: 0.85rem;
-  }
-
   .container {
-    padding: 1.5rem 0.75rem;
+    padding: 1rem 0;
   }
 
   .pageTitle {
