@@ -67,7 +67,7 @@ export interface Command {
   run: () => void;
 }
 
-const copyToClipboard = async (text: string, message: string) => {
+export const copyToClipboard = async (text: string, message: string) => {
   try {
     await navigator.clipboard.writeText(text);
     notify(message, { severity: 'success', timeout: 3000 });

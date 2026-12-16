@@ -6,6 +6,7 @@ import GitHubCalendar from 'react-github-calendar';
 import { VscRepo, VscPerson, VscStarEmpty, VscRepoForked, VscLinkExternal, VscGithub } from 'react-icons/vsc';
 
 import RepoCard from '@/components/RepoCard';
+import { getSocial } from '@/portfolio.config';
 import { Repo, User } from '@/types';
 
 import styles from '@/styles/GithubPage.module.css';
@@ -13,6 +14,10 @@ import styles from '@/styles/GithubPage.module.css';
 export const metadata: Metadata = {
   title: 'GitHub',
 };
+
+// Falls back to the handle in portfolio.config so the page works without env vars
+const GITHUB_USERNAME =
+  process.env.NEXT_PUBLIC_GITHUB_USERNAME || getSocial('github')?.handle || '';
 
 function githubHeaders(): HeadersInit {
   return process.env.GITHUB_API_KEY
@@ -25,7 +30,7 @@ async function getGithubData() {
 
   try {
     const userRes = await fetch(
-      `https://api.github.com/users/${process.env.NEXT_PUBLIC_GITHUB_USERNAME}`,
+      `https://api.github.com/users/${GITHUB_USERNAME}`,
       { headers: githubHeaders() }
     );
     if (!userRes.ok) {
@@ -37,7 +42,7 @@ async function getGithubData() {
     const allRepos: Repo[] = [];
     for (let page = 1; ; page++) {
       const repoRes = await fetch(
-        `https://api.github.com/users/${process.env.NEXT_PUBLIC_GITHUB_USERNAME}/repos?sort=pushed&per_page=100&page=${page}`,
+        `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=pushed&per_page=100&page=${page}`,
         { headers: githubHeaders() }
       );
       if (!repoRes.ok) {
@@ -51,7 +56,9 @@ async function getGithubData() {
     cacheLife({ stale: 300, revalidate: 600, expire: 86400 });
     return {
       user,
-      repos: allRepos.slice(0, 6),
+      repos: [...allRepos]
+        .sort((a, b) => b.stargazers_count - a.stargazers_count)
+        .slice(0, 6),
       totalStars: allRepos.reduce((acc, repo) => acc + repo.stargazers_count, 0),
       totalForks: allRepos.reduce((acc, repo) => acc + repo.forks, 0),
     };
@@ -78,7 +85,7 @@ export default async function GithubPage() {
               in a few minutes.
             </p>
             <a
-              href={`https://github.com/${process.env.NEXT_PUBLIC_GITHUB_USERNAME ?? ''}`}
+              href={`https://github.com/${GITHUB_USERNAME}`}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.profileLink}
@@ -177,7 +184,7 @@ export default async function GithubPage() {
             {/* The calendar reads the current date, so it renders at request time */}
             <Suspense fallback={<div className={styles.calendarFallback} />}>
               <GitHubCalendar
-                username={process.env.NEXT_PUBLIC_GITHUB_USERNAME!}
+                username={GITHUB_USERNAME}
                 hideColorLegend
                 hideMonthLabels
                 colorScheme="dark"
