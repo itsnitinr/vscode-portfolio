@@ -23,6 +23,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.22.0",
     "eslint-config-next": "^16.4.1",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "vibegarden": "^0.6.23"
   }
 }
